@@ -12,6 +12,8 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.pyc
+.ipynb_checkpoints/
 
 # Node.js
 node_modules/
@@ -20,3 +22,7 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# Sensitivity Data
+sources/prepared/*
+!sources/prepared/.gitkeep
