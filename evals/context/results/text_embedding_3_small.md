@@ -8,33 +8,58 @@
 
 | ID | Категория | Вопрос | Эталон | Первые 5 результатов | Recall@5 | Пройден |
 | --- | --- | --- | --- | --- | --- | --- |
-| S01 | типичные | Сколько сотрудников сейчас работает в компании? | HumanResources_Employee | HumanResources_Employee (0.53), Person_Person (0.44), HumanResources_Department (0.42), HumanResources_EmployeeDepartmentHistory (0.40), Sales_Store (0.36) | 1.00 | да |
-| S02 | типичные | Какая выручка от продаж была в 2024 году? | Sales_SalesOrderHeader | Sales_SalesTerritory (0.50), Sales_SalesPerson (0.48), Sales_SalesOrderHeader (0.37), Production_TransactionHistory (0.37), Production_TransactionHistoryArchive (0.30) | 1.00 | да |
-| S03 | типичные | Какие поставщики считаются предпочтительными? | Purchasing_Vendor | Purchasing_Vendor (0.55), Purchasing_ProductVendor (0.25), Purchasing_PurchaseOrderHeader (0.25), Person_Address (0.25), Person_Person (0.23) | 1.00 | да |
-| S04 | типичные | Сколько товара сейчас лежит на складах? | Production_ProductInventory | Production_Location (0.56), Production_WorkOrder (0.49), Production_ProductInventory (0.48), Sales_ShoppingCartItem (0.39), Production_TransactionHistoryArchive (0.36) | 1.00 | да |
-| S05 | типичные | Какие скидки и акции действовали в 2024 году? | Sales_SpecialOffer | Sales_SpecialOffer (0.59), Sales_SalesTerritory (0.33), Sales_SalesPerson (0.33), Sales_SalesReason (0.31), Sales_SalesOrderDetail (0.27) | 1.00 | да |
-| S06 | сложные | Кто из менеджеров по продажам выполнил квоту за 2024 год? | Sales_SalesPersonQuotaHistory, Sales_SalesOrderHeader | Sales_SalesPerson (0.56), Sales_SalesPersonQuotaHistory (0.49), Sales_SalesTerritory (0.37), Sales_Store (0.33), Sales_SalesTerritoryHistory (0.31) | 0.50 | НЕТ |
-| S07 | сложные | Сколько сотрудников в каждом подразделении? | HumanResources_EmployeeDepartmentHistory, HumanResources_Department | HumanResources_EmployeeDepartmentHistory (0.55), HumanResources_Department (0.54), HumanResources_Employee (0.34), Person_BusinessEntity (0.28), Person_Person (0.27) | 1.00 | да |
-| S08 | сложные | Какие категории товаров принесли больше всего выручки? | Sales_SalesOrderDetail, Production_Product, Production_ProductSubcategory, Production_ProductCategory | Production_ProductCategory (0.55), Production_ProductSubcategory (0.52), Sales_SpecialOffer (0.38), Sales_SalesOrderHeader (0.35), Sales_ShoppingCartItem (0.34) | 0.50 | НЕТ |
-| S09 | сложные | У каких поставщиков больше всего товара отклонено при приёмке? | Purchasing_PurchaseOrderDetail, Purchasing_PurchaseOrderHeader, Purchasing_Vendor | Purchasing_ProductVendor (0.52), Purchasing_PurchaseOrderDetail (0.52), Purchasing_Vendor (0.46), Purchasing_PurchaseOrderHeader (0.41), Production_ProductInventory (0.37) | 1.00 | да |
-| S10 | пограничные (synonym) | Сколько у нас людей в штате? | HumanResources_Employee | Person_StateProvince (0.54), Sales_SalesTaxRate (0.47), Person_Address (0.13), Person_AddressType (0.11), HumanResources_Employee (0.11) | 1.00 | да |
-| S11 | пограничные (mixed_language) | Топ sales reps по revenue за прошлый год | Sales_SalesOrderHeader либо Sales_SalesPerson | Sales_SalesPerson (0.65), Sales_SalesTerritory (0.65), Sales_Store (0.34), Sales_SalesPersonQuotaHistory (0.34), Sales_SalesTerritoryHistory (0.33) | 1.00 | да |
-| S12 | пограничные (typo) | Сколько закзов поставщекам оформили в 2024 году? | Purchasing_PurchaseOrderHeader | Sales_SalesTerritory (0.40), Sales_SalesPerson (0.39), Purchasing_PurchaseOrderHeader (0.37), Production_TransactionHistoryArchive (0.24), Production_TransactionHistory (0.21) | 1.00 | да |
-| S13 | пограничные (ambiguous) | Покажи заказы за июнь 2025 года | Sales_SalesOrderHeader, Purchasing_PurchaseOrderHeader, Production_WorkOrder | Sales_SalesTerritory (0.54), Sales_SalesPerson (0.51), Purchasing_PurchaseOrderHeader (0.50), Sales_SalesOrderHeader (0.46), Production_TransactionHistoryArchive (0.45) | 0.67 | НЕТ |
-| S14 | пограничные (no_data) | Какая у компании чистая прибыль и долговая нагрузка за 2024 год? | — (таблиц быть не должно) | Sales_SalesTerritory (0.50), Sales_SalesPerson (0.46), Production_TransactionHistoryArchive (0.37), Production_TransactionHistory (0.36), Sales_Store (0.35) | — | НЕТ |
+| S01 | типичные | Сколько сотрудников сейчас работает в компании? | HumanResources_Employee | HumanResources_Employee (0.54), Person_Person (0.46), HumanResources_EmployeeDepartmentHistory (0.43), HumanResources_Department (0.42), Sales_Store (0.36) | 1.00 | да |
+| S02 | типичные | Какая выручка от продаж была в 2024 году? | Sales_SalesOrderHeader | Sales_SalesOrderHeader (0.49), Sales_SalesOrderDetail (0.41), Sales_SalesTerritory (0.33), Sales_SalesPersonQuotaHistory (0.31), Sales_SalesPerson (0.31) | 1.00 | да |
+| S03 | типичные | Какие поставщики считаются предпочтительными? | Purchasing_Vendor | Purchasing_Vendor (0.55), Purchasing_PurchaseOrderHeader (0.33), Purchasing_PurchaseOrderDetail (0.28), Purchasing_ProductVendor (0.26), Person_Address (0.25) | 1.00 | да |
+| S04 | типичные | Сколько товара сейчас лежит на складах? | Production_ProductInventory | Production_Location (0.56), Production_ProductInventory (0.48), Production_WorkOrder (0.46), Production_Product (0.40), Sales_ShoppingCartItem (0.39) | 1.00 | да |
+| S05 | типичные | Какие скидки и акции действовали в 2024 году? | Sales_SpecialOffer | Sales_SpecialOffer (0.59), Sales_SalesReason (0.31), Sales_SalesOrderDetail (0.27), Sales_SpecialOfferProduct (0.20), Sales_SalesTerritory (0.18) | 1.00 | да |
+| S06 | сложные | Кто из менеджеров по продажам выполнил квоту за 2024 год? | Sales_SalesPersonQuotaHistory, Sales_SalesOrderHeader | Sales_SalesPersonQuotaHistory (0.56), Sales_SalesPerson (0.53), Sales_Store (0.37), Person_ContactType (0.35), Sales_SalesTerritoryHistory (0.35) | 0.50 | НЕТ |
+| S07 | сложные | Сколько сотрудников в каждом подразделении? | HumanResources_EmployeeDepartmentHistory, HumanResources_Department | HumanResources_EmployeeDepartmentHistory (0.57), HumanResources_Department (0.53), HumanResources_Employee (0.34), Person_BusinessEntity (0.27), Person_Person (0.27) | 1.00 | да |
+| S08 | сложные | Какие категории товаров принесли больше всего выручки? | Sales_SalesOrderDetail, Production_Product, Production_ProductSubcategory, Production_ProductCategory | Sales_SalesOrderDetail (0.54), Production_ProductCategory (0.47), Production_ProductSubcategory (0.44), Production_Product (0.39), Sales_SalesOrderHeader (0.37) | 1.00 | да |
+| S09 | сложные | У каких поставщиков больше всего товара отклонено при приёмке? | Purchasing_PurchaseOrderDetail, Purchasing_PurchaseOrderHeader, Purchasing_Vendor | Purchasing_PurchaseOrderDetail (0.53), Purchasing_ProductVendor (0.37), Purchasing_Vendor (0.31), Purchasing_PurchaseOrderHeader (0.31), Sales_SalesOrderDetail (0.27) | 1.00 | да |
+| S10 | пограничные (synonym) | Сколько у нас людей в штате? | HumanResources_Employee | Person_StateProvince (0.49), Sales_SalesTaxRate (0.47), HumanResources_Employee (0.33), Person_Address (0.13), Person_AddressType (0.11) | 1.00 | да |
+| S11 | пограничные (mixed_language) | Топ sales reps по revenue за прошлый год | Sales_SalesOrderHeader либо Sales_SalesPerson | Sales_SalesPerson (0.44), Sales_SalesTerritory (0.44), Sales_Store (0.39), Sales_SalesPersonQuotaHistory (0.39), Sales_SalesTerritoryHistory (0.38) | 1.00 | да |
+| S12 | пограничные (typo) | Сколько закзов поставщекам оформили в 2024 году? | Purchasing_PurchaseOrderHeader | Purchasing_PurchaseOrderHeader (0.41), Production_BillOfMaterials (0.11), Purchasing_PurchaseOrderDetail (0.11), Sales_ShoppingCartItem (0.10), Production_WorkOrder (0.10) | 1.00 | да |
+| S13 | пограничные (ambiguous) | Покажи заказы за июнь 2025 года | Sales_SalesOrderHeader, Purchasing_PurchaseOrderHeader, Production_WorkOrder | Purchasing_PurchaseOrderHeader (0.57), Sales_SalesOrderHeader (0.52), Sales_SalesOrderHeaderSalesReason (0.48), Purchasing_PurchaseOrderDetail (0.45), Sales_ShoppingCartItem (0.44) | 0.67 | НЕТ |
+| S14 | пограничные (no_data) | Какая у компании чистая прибыль и долговая нагрузка за 2024 год? | — (таблиц быть не должно) | Sales_Store (0.45), HumanResources_Department (0.45), Purchasing_ShipMethod (0.44), Sales_Customer (0.42), Purchasing_Vendor (0.41) | — | НЕТ |
 | S15 | пограничные (empty_query) | (пустой запрос) | — (таблиц быть не должно) | — (пусто) | — | да |
 
 | Метрика | Значение |
 | --- | --- |
-| Recall@3 (вопросы с эталонными таблицами, 13) | 0.769 |
-| Recall@5 (вопросы с эталонными таблицами, 13) | 0.897 |
-| Recall@10 (вопросы с эталонными таблицами, 13) | 0.981 |
-| Доля вопросов, где найдены все нужные таблицы (K=5) | 0.769 |
-| MRR первой нужной таблицы | 0.656 |
+| Recall@3 (вопросы с эталонными таблицами, 13) | 0.891 |
+| Recall@5 (вопросы с эталонными таблицами, 13) | 0.936 |
+| Recall@10 (вопросы с эталонными таблицами, 13) | 1.000 |
+| Доля вопросов, где найдены все нужные таблицы (K=5) | 0.846 |
+| MRR первой нужной таблицы | 0.872 |
 | Доля верных пустых ответов (вопросы без данных, 2) | 0.500 |
-| Пройдено случаев | 11 из 15 |
+| Пройдено случаев | 12 из 15 |
 
-По категориям: типичные — 5 из 5; сложные — 2 из 4; пограничные — 4 из 6.
+По категориям: типичные — 5 из 5; сложные — 3 из 4; пограничные — 4 из 6.
+
+## search_tables: контрольные вопросы
+
+| ID | Категория | Вопрос | Эталон | Первые 5 результатов | Recall@5 | Пройден |
+| --- | --- | --- | --- | --- | --- | --- |
+| H01 | типичные | Какая средняя почасовая ставка у сотрудников? | HumanResources_EmployeePayHistory | HumanResources_EmployeePayHistory (0.57), Sales_CurrencyRate (0.38), HumanResources_Employee (0.31), Sales_SalesTaxRate (0.26), HumanResources_EmployeeDepartmentHistory (0.26) | 1.00 | да |
+| H02 | типичные | У каких товаров самая высокая себестоимость? | Production_Product | Production_ProductCostHistory (0.50), Production_Product (0.42), Production_ProductCategory (0.28), Production_ProductInventory (0.27), Purchasing_ProductVendor (0.27) | 1.00 | да |
+| H03 | сложные | Какие причины брака встречаются на производстве чаще всего? | Production_WorkOrder, Production_ScrapReason | Production_ScrapReason (0.60), Production_WorkOrder (0.55), Sales_SalesOrderHeaderSalesReason (0.29), Production_TransactionHistory (0.29), Sales_SalesReason (0.27) | 1.00 | да |
+| H04 | сложные | Какой объём продаж по территориям за 2024 год? | Sales_SalesOrderHeader, Sales_SalesTerritory | Sales_SalesTerritory (0.53), Sales_SalesOrderHeader (0.47), Sales_SalesPerson (0.46), Sales_SalesTerritoryHistory (0.46), Sales_Customer (0.40) | 1.00 | да |
+| H05 | сложные | Какие товары покупатели чаще всего покупают со скидкой? | Sales_SalesOrderDetail, Sales_SpecialOffer, Production_Product | Sales_SalesOrderDetail (0.55), Sales_SpecialOffer (0.51), Sales_SpecialOfferProduct (0.32), Sales_SalesOrderHeader (0.29), Sales_Customer (0.27) | 0.67 | НЕТ |
+| H06 | пограничные (date_words) | Сколько производственных заказов завершили с опозданием в 2024 году? | Production_WorkOrder | Production_WorkOrder (0.56), Production_WorkOrderRouting (0.55), Production_Location (0.42), Purchasing_PurchaseOrderHeader (0.41), Sales_SalesOrderHeader (0.38) | 1.00 | да |
+| H07 | пограничные (synonym) | Сколько мы потратили на закупки у поставщиков за 2024 год? | Purchasing_PurchaseOrderHeader | Purchasing_PurchaseOrderHeader (0.57), Purchasing_Vendor (0.37), Purchasing_ProductVendor (0.37), Purchasing_PurchaseOrderDetail (0.34), Production_TransactionHistory (0.33) | 1.00 | да |
+| H08 | пограничные (no_data) | Сколько сотрудников прошли обучение в прошлом году? | — (таблиц быть не должно) | Production_TransactionHistoryArchive (0.30), HumanResources_EmployeeDepartmentHistory (0.28), HumanResources_Employee (0.26), HumanResources_JobCandidate (0.23), HumanResources_EmployeePayHistory (0.22) | — | НЕТ |
+
+| Метрика | Значение |
+| --- | --- |
+| Recall@3 (вопросы с эталонными таблицами, 7) | 0.952 |
+| Recall@5 (вопросы с эталонными таблицами, 7) | 0.952 |
+| Recall@10 (вопросы с эталонными таблицами, 7) | 0.952 |
+| Доля вопросов, где найдены все нужные таблицы (K=5) | 0.857 |
+| MRR первой нужной таблицы | 0.929 |
+| Доля верных пустых ответов (вопросы без данных, 1) | 0.000 |
+| Пройдено случаев | 6 из 8 |
+
+По категориям: типичные — 2 из 2; сложные — 2 из 3; пограничные — 2 из 3.
 
 ## execute_sql
 
