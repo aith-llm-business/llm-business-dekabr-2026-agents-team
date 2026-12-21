@@ -6,7 +6,8 @@
 - execute_sql: какую выборку и какой текст возвращает инструмент на SQL-запрос,
   включая отказ на попытки записи.
 
-LLM не вызывается, прогон детерминированный. Тестовые наборы лежат в evals/context/.
+LLM не вызывается. Тестовые наборы лежат в evals/context/; для search_tables дополнительно
+прогоняются контрольные вопросы (search_tables_holdout.jsonl), не входящие в основной набор.
 
 Запуск из корня проекта (после scripts/prepare_company_data.py):
     uv run python scripts/eval_context.py
@@ -20,6 +21,7 @@ import json
 import shutil
 import sys
 import tempfile
+import time
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -32,12 +34,17 @@ import config as project_config  # noqa: E402
 CASES_DIR = PROJECT_ROOT / "evals" / "context"
 SEARCH_CASES_PATH = CASES_DIR / "search_tables_cases.jsonl"
 SQL_CASES_PATH = CASES_DIR / "execute_sql_cases.jsonl"
+# Контрольные вопросы для search_tables: написаны до доработки описаний таблиц и при ней не использовались
+HOLDOUT_CASES_PATH = CASES_DIR / "search_tables_holdout.jsonl"
 RESULTS_DIR = CASES_DIR / "results"
 
 # Дополнительные значения K, для которых считается Recall (кроме основного --k)
 EXTRA_KS = (3, 10)
 # Допуск при сравнении чисел с эталоном
 NUMBER_TOLERANCE = 0.01
+# Повторы при ограничении частоты запросов к сервису эмбеддингов (ответ 429)
+RATE_LIMIT_RETRIES = 3
+RATE_LIMIT_PAUSE_SECONDS = 65
 
 CATEGORY_TITLES = {
     "typical": "типичные",
@@ -81,6 +88,51 @@ def _best_recall(variants: Sequence[Sequence[str]], retrieved: Sequence[str]) ->
     return best_recall, best_missing
 
 
+class _CachingEmbedder:
+    """Обёртка над эмбеддером: повторный запрос того же текста берётся из кеша."""
+
+    def __init__(self, embedder: Any):
+        self._embedder = embedder
+        self._cache: Dict[str, List[float]] = {}
+
+    def embed(self, texts: List[str]) -> List[List[float]]:
+        missing = [text for text in dict.fromkeys(texts) if text not in self._cache]
+        if missing:
+            for text, vector in zip(missing, self._embedder.embed(missing)):
+                self._cache[text] = vector
+        return [self._cache[text] for text in texts]
+
+
+def _cache_query_embeddings(tool: Any) -> None:
+    """
+    Кеширование эмбеддингов запросов внутри прогона.
+
+    Каждый вопрос ищется при нескольких K, а его эмбеддинг от K не зависит. Кеш не меняет
+    результат поиска, но втрое сокращает число обращений к внешнему сервису эмбеддингов.
+    """
+    searcher = tool._get_searcher() if hasattr(tool, "_get_searcher") else None
+    embedder = getattr(searcher, "_embedder", None)
+    if embedder is not None and not isinstance(embedder, _CachingEmbedder):
+        searcher._embedder = _CachingEmbedder(embedder)
+
+
+def _search_with_retry(tool: Any, case: Dict[str, Any], k: int, extra_args: Dict[str, Any]) -> Tuple[str, List[Any]]:
+    """Вызов search_tables с паузой и повтором, если сервис эмбеддингов ограничил частоту запросов."""
+    for attempt in range(RATE_LIMIT_RETRIES + 1):
+        text, tables = tool.run(case["question"], k=k, **extra_args)
+        if not text.startswith("Ошибка"):
+            return text, tables
+        if "429" in text and attempt < RATE_LIMIT_RETRIES:
+            print(f"  сервис эмбеддингов ограничил частоту запросов, пауза {RATE_LIMIT_PAUSE_SECONDS} с")
+            time.sleep(RATE_LIMIT_PAUSE_SECONDS)
+            continue
+        raise RuntimeError(
+            f"search_tables вернул ошибку на случае {case['id']}: {text}\n"
+            "Проверьте, что индекс собран scripts/prepare_company_data.py тем же эмбеддером."
+        )
+    raise RuntimeError(f"search_tables не ответил на случае {case['id']}")
+
+
 def evaluate_search(
     tool: Any,
     cases: List[Dict[str, Any]],
@@ -99,18 +151,14 @@ def evaluate_search(
     """
     ks = sorted({k, *EXTRA_KS})
     extra_args = {} if vector_weight is None else {"vector_weight": vector_weight}
+    _cache_query_embeddings(tool)
     results = []
 
     for case in cases:
         runs: Dict[int, List[Dict[str, Any]]] = {}
         texts: Dict[int, str] = {}
         for current_k in ks:
-            text, tables = tool.run(case["question"], k=current_k, **extra_args)
-            if text.startswith("Ошибка"):
-                raise RuntimeError(
-                    f"search_tables вернул ошибку на случае {case['id']}: {text}\n"
-                    "Проверьте, что индекс собран scripts/prepare_company_data.py тем же эмбеддером."
-                )
+            text, tables = _search_with_retry(tool, case, current_k, extra_args)
             runs[current_k] = [{"table": table.table_name, "score": round(table.score, 4)} for table in tables]
             texts[current_k] = text
 
@@ -359,23 +407,15 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def render_markdown(report: Dict[str, Any]) -> str:
-    """Отчёт о прогоне в markdown: результаты по каждому случаю и итоговые метрики."""
-    k = report["k"]
-    search, sql = report["search_tables"], report["execute_sql"]
+def _render_search_section(title: str, section: Dict[str, Any], k: int) -> List[str]:
+    """Таблицы результатов и метрик одного набора вопросов для search_tables."""
     lines = [
-        "# Результаты замера сборки контекста",
-        "",
-        f"- Харнесс: `agents/{report['agent']}`",
-        f"- Эмбеддер: {report['embedder']}",
-        f"- K для поиска таблиц: {k}, вес векторной части: {report['vector_weight']}",
-        "",
-        "## search_tables",
+        f"## {title}",
         "",
         f"| ID | Категория | Вопрос | Эталон | Первые {k} результатов | Recall@{k} | Пройден |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
-    for result in search["results"]:
+    for result in section["results"]:
         expected = ", ".join(result["expected_tables"]) or "— (таблиц быть не должно)"
         if result["alternatives"]:
             expected += " либо " + " либо ".join(", ".join(variant) for variant in result["alternatives"])
@@ -392,7 +432,7 @@ def render_markdown(report: Dict[str, Any]) -> str:
             f"{recall} | {_mark(result['passed'])} |"
         )
 
-    summary = search["summary"]
+    summary = section["summary"]
     lines += [
         "",
         "| Метрика | Значение |",
@@ -411,6 +451,26 @@ def render_markdown(report: Dict[str, Any]) -> str:
         f"| Пройдено случаев | {summary['passed']} из {summary['cases']} |",
     ]
     lines += ["", _category_line(summary["by_category"])]
+    return lines
+
+
+def render_markdown(report: Dict[str, Any]) -> str:
+    """Отчёт о прогоне в markdown: результаты по каждому случаю и итоговые метрики."""
+    k = report["k"]
+    sql = report["execute_sql"]
+    lines = [
+        "# Результаты замера сборки контекста",
+        "",
+        f"- Харнесс: `agents/{report['agent']}`",
+        f"- Эмбеддер: {report['embedder']}",
+        f"- K для поиска таблиц: {k}, вес векторной части: {report['vector_weight']}",
+        "",
+    ]
+    lines += _render_search_section("search_tables", report["search_tables"], k)
+    if report.get("search_tables_holdout"):
+        lines += [""] + _render_search_section(
+            "search_tables: контрольные вопросы", report["search_tables_holdout"], k
+        )
 
     lines += [
         "",
@@ -464,15 +524,23 @@ def print_console(report: Dict[str, Any]) -> None:
         f"K={k}; vector_weight={report['vector_weight']}\n"
     )
 
-    print("search_tables")
-    for result in report["search_tables"]["results"]:
+    _print_search_section("search_tables", report["search_tables"], k)
+    if report.get("search_tables_holdout"):
+        _print_search_section("search_tables: контрольные вопросы", report["search_tables_holdout"], k)
+    _print_sql_section(report["execute_sql"])
+
+
+def _print_search_section(title: str, section: Dict[str, Any], k: int) -> None:
+    """Вывод результатов одного набора вопросов для search_tables."""
+    print(title)
+    for result in section["results"]:
         recall = f"recall@{k}={result[f'recall@{k}']:.2f}" if result["answerable"] else "ожидается пусто"
         retrieved = ", ".join(item["table"] for item in result["retrieved"]) or "(пусто)"
         status = "OK  " if result["passed"] else "FAIL"
         print(f"  {status} {result['id']} [{result['category']}] {recall}: {retrieved}")
         if result["missing"]:
             print(f"       не найдены: {', '.join(result['missing'])}")
-    summary = report["search_tables"]["summary"]
+    summary = section["summary"]
     recalls = ", ".join(f"Recall@{ck}={summary[f'recall@{ck}']:.3f}" for ck in sorted({k, *EXTRA_KS}))
     print(
         f"  Итог: {recalls}, все таблицы найдены: {summary[f'full_hit_rate@{k}']:.3f}, "
@@ -480,14 +548,17 @@ def print_console(report: Dict[str, Any]) -> None:
         f"пройдено {summary['passed']} из {summary['cases']}\n"
     )
 
+
+def _print_sql_section(section: Dict[str, Any]) -> None:
+    """Вывод результатов набора для execute_sql."""
     print("execute_sql")
-    for result in report["execute_sql"]["results"]:
+    for result in section["results"]:
         status = "OK  " if result["passed"] else "FAIL"
         failed = [name for name, passed in result["checks"].items() if not passed]
         print(f"  {status} {result['id']} [{result['category']}] строк: {result['row_count']}")
         if failed:
             print(f"       не пройдено: {', '.join(failed)}")
-    summary = report["execute_sql"]["summary"]
+    summary = section["summary"]
     print(
         f"  Итог: корректные выборки: {summary['correct_selection_rate']['rate']:.3f}, "
         f"сообщения об ошибке: {summary['error_message_rate']['rate']:.3f}, "
@@ -513,8 +584,11 @@ def run(
     if not Path(config_module.SQLITE_DB_PATH).exists():
         raise SystemExit("База не найдена. Сначала выполните: uv run python scripts/prepare_company_data.py")
 
-    search_results = evaluate_search(
-        tools_module.SearchTablesTool(), load_cases(SEARCH_CASES_PATH), k, vector_weight
+    search_tool = tools_module.SearchTablesTool()
+    search_results = evaluate_search(search_tool, load_cases(SEARCH_CASES_PATH), k, vector_weight)
+    holdout_results = (
+        evaluate_search(search_tool, load_cases(HOLDOUT_CASES_PATH), k, vector_weight)
+        if HOLDOUT_CASES_PATH.exists() else []
     )
     sql_results = evaluate_sql(
         tools_module.ExecuteSQLTool, load_cases(SQL_CASES_PATH), config_module.SQLITE_DB_PATH
@@ -527,6 +601,10 @@ def run(
         "k": k,
         "vector_weight": vector_weight if vector_weight is not None else config_module.DEFAULT_VECTOR_WEIGHT,
         "search_tables": {"summary": summarize_search(search_results, k), "results": search_results},
+        "search_tables_holdout": (
+            {"summary": summarize_search(holdout_results, k), "results": holdout_results}
+            if holdout_results else None
+        ),
         "execute_sql": {"summary": summarize_sql(sql_results), "results": sql_results},
     }
 
