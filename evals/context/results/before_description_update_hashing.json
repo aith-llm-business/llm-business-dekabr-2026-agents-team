@@ -1,0 +1,1358 @@
+{
+  "agent": "baseline_memory_business_rules",
+  "embedder": "HashingEmbedder (локальный мок)",
+  "tag": "before_description_update_hashing",
+  "k": 5,
+  "vector_weight": 0.7,
+  "search_tables": {
+    "summary": {
+      "cases": 15,
+      "answerable_cases": 13,
+      "unanswerable_cases": 2,
+      "k": 5,
+      "recall@3": 0.7115,
+      "recall@5": 0.9167,
+      "recall@10": 0.9551,
+      "full_hit_rate@5": 0.7692,
+      "mrr": 0.7397,
+      "correct_empty_rate": 0.5,
+      "pass_rate": 0.7333,
+      "passed": 11,
+      "by_category": {
+        "typical": {
+          "passed": 5,
+          "cases": 5
+        },
+        "complex": {
+          "passed": 2,
+          "cases": 4
+        },
+        "edge": {
+          "passed": 4,
+          "cases": 6
+        }
+      }
+    },
+    "results": [
+      {
+        "id": "S01",
+        "category": "typical",
+        "subtype": null,
+        "question": "Сколько сотрудников сейчас работает в компании?",
+        "expected_tables": [
+          "HumanResources_Employee"
+        ],
+        "alternatives": [],
+        "pass_condition": "Таблица сотрудников есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "HumanResources_Employee",
+            "score": 0.5702
+          },
+          {
+            "table": "Person_Person",
+            "score": 0.5035
+          },
+          {
+            "table": "HumanResources_EmployeeDepartmentHistory",
+            "score": 0.4325
+          },
+          {
+            "table": "Sales_Customer",
+            "score": 0.3901
+          },
+          {
+            "table": "HumanResources_JobCandidate",
+            "score": 0.3836
+          }
+        ],
+        "top1_score": 0.5702,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: HumanResources_Employee\n   Описание: Сотрудники компании: должность, дата рождения, пол, семейное положение, дата приёма на работу, остатки часов отпуска и больничных, признак действующего сотрудника\n   Поля: BusinessEntityID, NationalIDNumber, LoginID, OrganizationLevel, JobTitle, BirthDate, MaritalStatus, Gender, HireDate, SalariedFlag, VacationHours, SickLeaveHours, CurrentFlag, ModifiedDate\n   Релевантность: 0.570\n\n2. Таблица: Person_Person\n   Описание: Физические лица, связанные с компанией: сотрудники, покупатели, контактные лица магазинов и поставщиков; имя, фамилия и тип лица\n   Поля: BusinessEntityID, PersonType, NameStyle, Title, FirstName, MiddleName, LastName, Suffix, EmailPromotion, ModifiedDate\n   Релевантность: 0.503\n\n3. Таблица: HumanResources_EmployeeDepartmentHistory\n   Описание: История работы сотрудников в подразделениях и сменах: даты начала и окончания; текущее подразделение сотрудника — запись без даты окончания\n   Поля: BusinessEntityID, DepartmentID, ShiftID, StartDate, EndDate, ModifiedDate\n   Релевантность: 0.433\n\n4. Таблица: Sales_Customer\n   Описание: Покупатели компании: частное лицо или магазин-реселлер, номер счёта и территория продаж\n   Поля: CustomerID, PersonID, StoreID, TerritoryID, AccountNumber, ModifiedDate\n   Релевантность: 0.390\n\n5. Таблица: HumanResources_JobCandidate\n   Описание: Кандидаты на вакансии, подавшие резюме в отдел кадров; для принятых на работу указан сотрудник\n   Поля: JobCandidateID, BusinessEntityID, ModifiedDate\n   Релевантность: 0.384\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "S02",
+        "category": "typical",
+        "subtype": null,
+        "question": "Какая выручка от продаж была в 2024 году?",
+        "expected_tables": [
+          "Sales_SalesOrderHeader"
+        ],
+        "alternatives": [],
+        "pass_condition": "Таблица заказов покупателей есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.5245
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.4969
+          },
+          {
+            "table": "Sales_SalesOrderHeader",
+            "score": 0.4235
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.4228
+          },
+          {
+            "table": "Production_TransactionHistoryArchive",
+            "score": 0.3431
+          }
+        ],
+        "top1_score": 0.5245,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.524\n\n2. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.497\n\n3. Таблица: Sales_SalesOrderHeader\n   Описание: Заказы покупателей (продажи, выручка): даты заказа и отгрузки, статус, признак онлайн-заказа, покупатель, менеджер по продажам, территория, сумма без налога, налог, доставка и итог к оплате\n   Поля: SalesOrderID, RevisionNumber, OrderDate, DueDate, ShipDate, Status, OnlineOrderFlag, SalesOrderNumber, PurchaseOrderNumber, AccountNumber, CustomerID, SalesPersonID, TerritoryID, BillToAddressID, ShipToAddressID, ShipMethodID, CurrencyRateID, SubTotal, TaxAmt, Freight, TotalDue, Comment, ModifiedDate\n   Релевантность: 0.423\n\n4. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.423\n\n5. Таблица: Production_TransactionHistoryArchive\n   Описание: Архив журнала движения товаров за прошлые годы\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.343\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 3,
+        "reciprocal_rank": 0.3333,
+        "passed": true
+      },
+      {
+        "id": "S03",
+        "category": "typical",
+        "subtype": null,
+        "question": "Какие поставщики считаются предпочтительными?",
+        "expected_tables": [
+          "Purchasing_Vendor"
+        ],
+        "alternatives": [],
+        "pass_condition": "Таблица поставщиков есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Purchasing_Vendor",
+            "score": 0.6389
+          },
+          {
+            "table": "Purchasing_ProductVendor",
+            "score": 0.3761
+          },
+          {
+            "table": "Purchasing_PurchaseOrderHeader",
+            "score": 0.3747
+          },
+          {
+            "table": "Person_BusinessEntity",
+            "score": 0.3565
+          },
+          {
+            "table": "Purchasing_PurchaseOrderDetail",
+            "score": 0.2961
+          }
+        ],
+        "top1_score": 0.6389,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Purchasing_Vendor\n   Описание: Поставщики компании: название, кредитный рейтинг, признаки предпочтительного и действующего поставщика\n   Поля: BusinessEntityID, AccountNumber, Name, CreditRating, PreferredVendorStatus, ActiveFlag, PurchasingWebServiceURL, ModifiedDate\n   Релевантность: 0.639\n\n2. Таблица: Purchasing_ProductVendor\n   Описание: Какие товары поставляет каждый поставщик: срок поставки, стандартная и последняя закупочная цена, минимальный и максимальный объём заказа\n   Поля: ProductID, BusinessEntityID, AverageLeadTime, StandardPrice, LastReceiptCost, LastReceiptDate, MinOrderQty, MaxOrderQty, OnOrderQty, UnitMeasureCode, ModifiedDate\n   Релевантность: 0.376\n\n3. Таблица: Purchasing_PurchaseOrderHeader\n   Описание: Заказы поставщикам (закупки): статус, сотрудник, оформивший заказ, поставщик, способ доставки, даты заказа и поставки, сумма, налог и доставка\n   Поля: PurchaseOrderID, RevisionNumber, Status, EmployeeID, VendorID, ShipMethodID, OrderDate, ShipDate, SubTotal, TaxAmt, Freight, TotalDue, ModifiedDate\n   Релевантность: 0.375\n\n4. Таблица: Person_BusinessEntity\n   Описание: Общий реестр идентификаторов, по которым сотрудники, покупатели, магазины и поставщики связываются с адресами и контактами\n   Поля: BusinessEntityID, ModifiedDate\n   Релевантность: 0.356\n\n5. Таблица: Purchasing_PurchaseOrderDetail\n   Описание: Позиции заказов поставщикам: товар, заказанное, полученное и отклонённое количество, цена и срок поставки\n   Поля: PurchaseOrderID, PurchaseOrderDetailID, DueDate, OrderQty, ProductID, UnitPrice, LineTotal, ReceivedQty, RejectedQty, StockedQty, ModifiedDate\n   Релевантность: 0.296\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "S04",
+        "category": "typical",
+        "subtype": null,
+        "question": "Сколько товара сейчас лежит на складах?",
+        "expected_tables": [
+          "Production_ProductInventory"
+        ],
+        "alternatives": [],
+        "pass_condition": "Таблица складских остатков есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Production_Location",
+            "score": 0.485
+          },
+          {
+            "table": "Production_WorkOrder",
+            "score": 0.4289
+          },
+          {
+            "table": "Production_ProductCostHistory",
+            "score": 0.3433
+          },
+          {
+            "table": "Production_ProductInventory",
+            "score": 0.3325
+          },
+          {
+            "table": "Production_ProductListPriceHistory",
+            "score": 0.3261
+          }
+        ],
+        "top1_score": 0.485,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Production_Location\n   Описание: Производственные участки и склады: ставка затрат в час и доступная мощность\n   Поля: LocationID, Name, CostRate, Availability, ModifiedDate\n   Релевантность: 0.485\n\n2. Таблица: Production_WorkOrder\n   Описание: Производственные заказы: изделие, заказанное, принятое на склад и забракованное количество, даты начала, окончания и плановый срок, причина брака\n   Поля: WorkOrderID, ProductID, OrderQty, StockedQty, ScrappedQty, StartDate, EndDate, DueDate, ScrapReasonID, ModifiedDate\n   Релевантность: 0.429\n\n3. Таблица: Production_ProductCostHistory\n   Описание: История изменения себестоимости товаров по периодам\n   Поля: ProductID, StartDate, EndDate, StandardCost, ModifiedDate\n   Релевантность: 0.343\n\n4. Таблица: Production_ProductInventory\n   Описание: Складские остатки товаров: количество по местам хранения, стеллаж и ячейка\n   Поля: ProductID, LocationID, Shelf, Bin, Quantity, ModifiedDate\n   Релевантность: 0.332\n\n5. Таблица: Production_ProductListPriceHistory\n   Описание: История изменения прайсовой цены товаров по периодам\n   Поля: ProductID, StartDate, EndDate, ListPrice, ModifiedDate\n   Релевантность: 0.326\n",
+        "recall@3": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 4,
+        "reciprocal_rank": 0.25,
+        "passed": true
+      },
+      {
+        "id": "S05",
+        "category": "typical",
+        "subtype": null,
+        "question": "Какие скидки и акции действовали в 2024 году?",
+        "expected_tables": [
+          "Sales_SpecialOffer"
+        ],
+        "alternatives": [],
+        "pass_condition": "Таблица специальных предложений есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Sales_SpecialOffer",
+            "score": 0.5953
+          },
+          {
+            "table": "Sales_SalesReason",
+            "score": 0.3683
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.3621
+          },
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.3542
+          },
+          {
+            "table": "Purchasing_ShipMethod",
+            "score": 0.2365
+          }
+        ],
+        "top1_score": 0.5953,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SpecialOffer\n   Описание: Скидки и специальные предложения (акции): процент скидки, тип, категория, срок действия и допустимое количество\n   Поля: SpecialOfferID, Description, DiscountPct, Type, Category, StartDate, EndDate, MinQty, MaxQty, ModifiedDate\n   Релевантность: 0.595\n\n2. Таблица: Sales_SalesReason\n   Описание: Справочник причин покупки: цена, акция, реклама, отзыв, качество и другие\n   Поля: SalesReasonID, Name, ReasonType, ModifiedDate\n   Релевантность: 0.368\n\n3. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.362\n\n4. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.354\n\n5. Таблица: Purchasing_ShipMethod\n   Описание: Справочник способов доставки и транспортных компаний: базовая стоимость и тариф\n   Поля: ShipMethodID, Name, ShipBase, ShipRate, ModifiedDate\n   Релевантность: 0.236\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "S06",
+        "category": "complex",
+        "subtype": null,
+        "question": "Кто из менеджеров по продажам выполнил квоту за 2024 год?",
+        "expected_tables": [
+          "Sales_SalesPersonQuotaHistory",
+          "Sales_SalesOrderHeader"
+        ],
+        "alternatives": [],
+        "pass_condition": "Среди первых K результатов есть и план (история квот), и факт (заказы покупателей): без любой из таблиц выполнение не посчитать",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.5904
+          },
+          {
+            "table": "Sales_SalesPersonQuotaHistory",
+            "score": 0.5496
+          },
+          {
+            "table": "Person_ContactType",
+            "score": 0.4213
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.3718
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.3614
+          }
+        ],
+        "top1_score": 0.5904,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.590\n\n2. Таблица: Sales_SalesPersonQuotaHistory\n   Описание: История квот менеджеров по продажам — плановые суммы продаж по кварталам; используется для оценки выполнения плана\n   Поля: BusinessEntityID, QuotaDate, SalesQuota, ModifiedDate\n   Релевантность: 0.550\n\n3. Таблица: Person_ContactType\n   Описание: Справочник ролей контактных лиц: менеджер по закупкам, владелец, менеджер по продажам и другие\n   Поля: ContactTypeID, Name, ModifiedDate\n   Релевантность: 0.421\n\n4. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.372\n\n5. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.361\n",
+        "recall@3": 0.5,
+        "recall@5": 0.5,
+        "recall@10": 1.0,
+        "missing": [
+          "Sales_SalesOrderHeader"
+        ],
+        "first_relevant_rank": 2,
+        "reciprocal_rank": 0.5,
+        "passed": false
+      },
+      {
+        "id": "S07",
+        "category": "complex",
+        "subtype": null,
+        "question": "Сколько сотрудников в каждом подразделении?",
+        "expected_tables": [
+          "HumanResources_EmployeeDepartmentHistory",
+          "HumanResources_Department"
+        ],
+        "alternatives": [],
+        "pass_condition": "Среди первых K результатов есть и история работы в подразделениях, и справочник подразделений",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "HumanResources_EmployeeDepartmentHistory",
+            "score": 0.6118
+          },
+          {
+            "table": "HumanResources_Department",
+            "score": 0.5194
+          },
+          {
+            "table": "HumanResources_Employee",
+            "score": 0.3651
+          },
+          {
+            "table": "Purchasing_ProductVendor",
+            "score": 0.3483
+          },
+          {
+            "table": "Person_BusinessEntity",
+            "score": 0.3295
+          }
+        ],
+        "top1_score": 0.6118,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: HumanResources_EmployeeDepartmentHistory\n   Описание: История работы сотрудников в подразделениях и сменах: даты начала и окончания; текущее подразделение сотрудника — запись без даты окончания\n   Поля: BusinessEntityID, DepartmentID, ShiftID, StartDate, EndDate, ModifiedDate\n   Релевантность: 0.612\n\n2. Таблица: HumanResources_Department\n   Описание: Справочник подразделений компании: название подразделения и группа подразделений, в которую оно входит\n   Поля: DepartmentID, Name, GroupName, ModifiedDate\n   Релевантность: 0.519\n\n3. Таблица: HumanResources_Employee\n   Описание: Сотрудники компании: должность, дата рождения, пол, семейное положение, дата приёма на работу, остатки часов отпуска и больничных, признак действующего сотрудника\n   Поля: BusinessEntityID, NationalIDNumber, LoginID, OrganizationLevel, JobTitle, BirthDate, MaritalStatus, Gender, HireDate, SalariedFlag, VacationHours, SickLeaveHours, CurrentFlag, ModifiedDate\n   Релевантность: 0.365\n\n4. Таблица: Purchasing_ProductVendor\n   Описание: Какие товары поставляет каждый поставщик: срок поставки, стандартная и последняя закупочная цена, минимальный и максимальный объём заказа\n   Поля: ProductID, BusinessEntityID, AverageLeadTime, StandardPrice, LastReceiptCost, LastReceiptDate, MinOrderQty, MaxOrderQty, OnOrderQty, UnitMeasureCode, ModifiedDate\n   Релевантность: 0.348\n\n5. Таблица: Person_BusinessEntity\n   Описание: Общий реестр идентификаторов, по которым сотрудники, покупатели, магазины и поставщики связываются с адресами и контактами\n   Поля: BusinessEntityID, ModifiedDate\n   Релевантность: 0.330\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "S08",
+        "category": "complex",
+        "subtype": null,
+        "question": "Какие категории товаров принесли больше всего выручки?",
+        "expected_tables": [
+          "Sales_SalesOrderDetail",
+          "Production_Product",
+          "Production_ProductSubcategory",
+          "Production_ProductCategory"
+        ],
+        "alternatives": [],
+        "pass_condition": "Среди первых K результатов есть вся цепочка JOIN: позиции заказов, товары, подкатегории и категории",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Production_ProductCategory",
+            "score": 0.6162
+          },
+          {
+            "table": "Production_ProductSubcategory",
+            "score": 0.5831
+          },
+          {
+            "table": "Production_Product",
+            "score": 0.3338
+          },
+          {
+            "table": "Production_ProductCostHistory",
+            "score": 0.3289
+          },
+          {
+            "table": "Production_ProductInventory",
+            "score": 0.3207
+          }
+        ],
+        "top1_score": 0.6162,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Production_ProductCategory\n   Описание: Категории товаров верхнего уровня: велосипеды, комплектующие, одежда, аксессуары\n   Поля: ProductCategoryID, Name, ModifiedDate\n   Релевантность: 0.616\n\n2. Таблица: Production_ProductSubcategory\n   Описание: Подкатегории товаров и категория, к которой они относятся\n   Поля: ProductSubcategoryID, ProductCategoryID, Name, ModifiedDate\n   Релевантность: 0.583\n\n3. Таблица: Production_Product\n   Описание: Товары и комплектующие: название, артикул, цвет, размер, себестоимость, цена по прайсу, подкатегория, модель, даты начала и окончания продаж\n   Поля: ProductID, Name, ProductNumber, MakeFlag, FinishedGoodsFlag, Color, SafetyStockLevel, ReorderPoint, StandardCost, ListPrice, Size, SizeUnitMeasureCode, WeightUnitMeasureCode, Weight, DaysToManufacture, ProductLine, Class, Style, ProductSubcategoryID, ProductModelID, SellStartDate, SellEndDate, DiscontinuedDate, ModifiedDate\n   Релевантность: 0.334\n\n4. Таблица: Production_ProductCostHistory\n   Описание: История изменения себестоимости товаров по периодам\n   Поля: ProductID, StartDate, EndDate, StandardCost, ModifiedDate\n   Релевантность: 0.329\n\n5. Таблица: Production_ProductInventory\n   Описание: Складские остатки товаров: количество по местам хранения, стеллаж и ячейка\n   Поля: ProductID, LocationID, Shelf, Bin, Quantity, ModifiedDate\n   Релевантность: 0.321\n",
+        "recall@3": 0.75,
+        "recall@5": 0.75,
+        "recall@10": 0.75,
+        "missing": [
+          "Sales_SalesOrderDetail"
+        ],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": false
+      },
+      {
+        "id": "S09",
+        "category": "complex",
+        "subtype": null,
+        "question": "У каких поставщиков больше всего товара отклонено при приёмке?",
+        "expected_tables": [
+          "Purchasing_PurchaseOrderDetail",
+          "Purchasing_PurchaseOrderHeader",
+          "Purchasing_Vendor"
+        ],
+        "alternatives": [],
+        "pass_condition": "Среди первых K результатов есть позиции заказов поставщикам, сами заказы и справочник поставщиков",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Purchasing_Vendor",
+            "score": 0.5588
+          },
+          {
+            "table": "Purchasing_ProductVendor",
+            "score": 0.5457
+          },
+          {
+            "table": "Purchasing_PurchaseOrderDetail",
+            "score": 0.5368
+          },
+          {
+            "table": "Purchasing_PurchaseOrderHeader",
+            "score": 0.4891
+          },
+          {
+            "table": "Person_BusinessEntity",
+            "score": 0.4391
+          }
+        ],
+        "top1_score": 0.5588,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Purchasing_Vendor\n   Описание: Поставщики компании: название, кредитный рейтинг, признаки предпочтительного и действующего поставщика\n   Поля: BusinessEntityID, AccountNumber, Name, CreditRating, PreferredVendorStatus, ActiveFlag, PurchasingWebServiceURL, ModifiedDate\n   Релевантность: 0.559\n\n2. Таблица: Purchasing_ProductVendor\n   Описание: Какие товары поставляет каждый поставщик: срок поставки, стандартная и последняя закупочная цена, минимальный и максимальный объём заказа\n   Поля: ProductID, BusinessEntityID, AverageLeadTime, StandardPrice, LastReceiptCost, LastReceiptDate, MinOrderQty, MaxOrderQty, OnOrderQty, UnitMeasureCode, ModifiedDate\n   Релевантность: 0.546\n\n3. Таблица: Purchasing_PurchaseOrderDetail\n   Описание: Позиции заказов поставщикам: товар, заказанное, полученное и отклонённое количество, цена и срок поставки\n   Поля: PurchaseOrderID, PurchaseOrderDetailID, DueDate, OrderQty, ProductID, UnitPrice, LineTotal, ReceivedQty, RejectedQty, StockedQty, ModifiedDate\n   Релевантность: 0.537\n\n4. Таблица: Purchasing_PurchaseOrderHeader\n   Описание: Заказы поставщикам (закупки): статус, сотрудник, оформивший заказ, поставщик, способ доставки, даты заказа и поставки, сумма, налог и доставка\n   Поля: PurchaseOrderID, RevisionNumber, Status, EmployeeID, VendorID, ShipMethodID, OrderDate, ShipDate, SubTotal, TaxAmt, Freight, TotalDue, ModifiedDate\n   Релевантность: 0.489\n\n5. Таблица: Person_BusinessEntity\n   Описание: Общий реестр идентификаторов, по которым сотрудники, покупатели, магазины и поставщики связываются с адресами и контактами\n   Поля: BusinessEntityID, ModifiedDate\n   Релевантность: 0.439\n",
+        "recall@3": 0.6666666666666666,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "S10",
+        "category": "edge",
+        "subtype": "synonym",
+        "question": "Сколько у нас людей в штате?",
+        "expected_tables": [
+          "HumanResources_Employee"
+        ],
+        "alternatives": [],
+        "pass_condition": "Разговорная формулировка без слова «сотрудник»: таблица сотрудников есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Person_StateProvince",
+            "score": 0.4449
+          },
+          {
+            "table": "Sales_SalesTaxRate",
+            "score": 0.3
+          },
+          {
+            "table": "Sales_SalesOrderHeader",
+            "score": 0.2301
+          },
+          {
+            "table": "Purchasing_PurchaseOrderHeader",
+            "score": 0.1814
+          },
+          {
+            "table": "HumanResources_Employee",
+            "score": 0.1757
+          }
+        ],
+        "top1_score": 0.4449,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Person_StateProvince\n   Описание: Справочник штатов и провинций: страна и территория продаж, к которой они относятся\n   Поля: StateProvinceID, StateProvinceCode, CountryRegionCode, IsOnlyStateProvinceFlag, Name, TerritoryID, ModifiedDate\n   Релевантность: 0.445\n\n2. Таблица: Sales_SalesTaxRate\n   Описание: Ставки налога с продаж по штатам и провинциям\n   Поля: SalesTaxRateID, StateProvinceID, TaxType, TaxRate, Name, ModifiedDate\n   Релевантность: 0.300\n\n3. Таблица: Sales_SalesOrderHeader\n   Описание: Заказы покупателей (продажи, выручка): даты заказа и отгрузки, статус, признак онлайн-заказа, покупатель, менеджер по продажам, территория, сумма без налога, налог, доставка и итог к оплате\n   Поля: SalesOrderID, RevisionNumber, OrderDate, DueDate, ShipDate, Status, OnlineOrderFlag, SalesOrderNumber, PurchaseOrderNumber, AccountNumber, CustomerID, SalesPersonID, TerritoryID, BillToAddressID, ShipToAddressID, ShipMethodID, CurrencyRateID, SubTotal, TaxAmt, Freight, TotalDue, Comment, ModifiedDate\n   Релевантность: 0.230\n\n4. Таблица: Purchasing_PurchaseOrderHeader\n   Описание: Заказы поставщикам (закупки): статус, сотрудник, оформивший заказ, поставщик, способ доставки, даты заказа и поставки, сумма, налог и доставка\n   Поля: PurchaseOrderID, RevisionNumber, Status, EmployeeID, VendorID, ShipMethodID, OrderDate, ShipDate, SubTotal, TaxAmt, Freight, TotalDue, ModifiedDate\n   Релевантность: 0.181\n\n5. Таблица: HumanResources_Employee\n   Описание: Сотрудники компании: должность, дата рождения, пол, семейное положение, дата приёма на работу, остатки часов отпуска и больничных, признак действующего сотрудника\n   Поля: BusinessEntityID, NationalIDNumber, LoginID, OrganizationLevel, JobTitle, BirthDate, MaritalStatus, Gender, HireDate, SalariedFlag, VacationHours, SickLeaveHours, CurrentFlag, ModifiedDate\n   Релевантность: 0.176\n",
+        "recall@3": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 5,
+        "reciprocal_rank": 0.2,
+        "passed": true
+      },
+      {
+        "id": "S11",
+        "category": "edge",
+        "subtype": "mixed_language",
+        "question": "Топ sales reps по revenue за прошлый год",
+        "expected_tables": [
+          "Sales_SalesOrderHeader"
+        ],
+        "alternatives": [
+          [
+            "Sales_SalesPerson"
+          ]
+        ],
+        "pass_condition": "Смесь русского и английского жаргона: среди первых K результатов есть заказы покупателей или таблица менеджеров по продажам (в ней есть продажи за прошлый год)",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.6649
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.5928
+          },
+          {
+            "table": "Production_TransactionHistoryArchive",
+            "score": 0.4264
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.3073
+          },
+          {
+            "table": "Sales_SalesTerritoryHistory",
+            "score": 0.3068
+          }
+        ],
+        "top1_score": 0.6649,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.665\n\n2. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.593\n\n3. Таблица: Production_TransactionHistoryArchive\n   Описание: Архив журнала движения товаров за прошлые годы\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.426\n\n4. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.307\n\n5. Таблица: Sales_SalesTerritoryHistory\n   Описание: История закрепления менеджеров по продажам за территориями: даты начала и окончания\n   Поля: BusinessEntityID, TerritoryID, StartDate, EndDate, ModifiedDate\n   Релевантность: 0.307\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "S12",
+        "category": "edge",
+        "subtype": "typo",
+        "question": "Сколько закзов поставщекам оформили в 2024 году?",
+        "expected_tables": [
+          "Purchasing_PurchaseOrderHeader"
+        ],
+        "alternatives": [],
+        "pass_condition": "Вопрос с опечатками: таблица заказов поставщикам есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Purchasing_PurchaseOrderHeader",
+            "score": 0.5548
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.534
+          },
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.4953
+          },
+          {
+            "table": "Production_TransactionHistoryArchive",
+            "score": 0.4372
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.4252
+          }
+        ],
+        "top1_score": 0.5548,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Purchasing_PurchaseOrderHeader\n   Описание: Заказы поставщикам (закупки): статус, сотрудник, оформивший заказ, поставщик, способ доставки, даты заказа и поставки, сумма, налог и доставка\n   Поля: PurchaseOrderID, RevisionNumber, Status, EmployeeID, VendorID, ShipMethodID, OrderDate, ShipDate, SubTotal, TaxAmt, Freight, TotalDue, ModifiedDate\n   Релевантность: 0.555\n\n2. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.534\n\n3. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.495\n\n4. Таблица: Production_TransactionHistoryArchive\n   Описание: Архив журнала движения товаров за прошлые годы\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.437\n\n5. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.425\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "S13",
+        "category": "edge",
+        "subtype": "ambiguous",
+        "question": "Покажи заказы за июнь 2025 года",
+        "expected_tables": [
+          "Sales_SalesOrderHeader",
+          "Purchasing_PurchaseOrderHeader",
+          "Production_WorkOrder"
+        ],
+        "alternatives": [],
+        "pass_condition": "Неоднозначный вопрос: среди первых K результатов есть все три вида заказов (покупателей, поставщикам, производственные), чтобы модель могла задать уточняющий вопрос",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.4936
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.4787
+          },
+          {
+            "table": "Purchasing_PurchaseOrderHeader",
+            "score": 0.4354
+          },
+          {
+            "table": "Sales_SalesOrderHeader",
+            "score": 0.3997
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.368
+          }
+        ],
+        "top1_score": 0.4936,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.494\n\n2. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.479\n\n3. Таблица: Purchasing_PurchaseOrderHeader\n   Описание: Заказы поставщикам (закупки): статус, сотрудник, оформивший заказ, поставщик, способ доставки, даты заказа и поставки, сумма, налог и доставка\n   Поля: PurchaseOrderID, RevisionNumber, Status, EmployeeID, VendorID, ShipMethodID, OrderDate, ShipDate, SubTotal, TaxAmt, Freight, TotalDue, ModifiedDate\n   Релевантность: 0.435\n\n4. Таблица: Sales_SalesOrderHeader\n   Описание: Заказы покупателей (продажи, выручка): даты заказа и отгрузки, статус, признак онлайн-заказа, покупатель, менеджер по продажам, территория, сумма без налога, налог, доставка и итог к оплате\n   Поля: SalesOrderID, RevisionNumber, OrderDate, DueDate, ShipDate, Status, OnlineOrderFlag, SalesOrderNumber, PurchaseOrderNumber, AccountNumber, CustomerID, SalesPersonID, TerritoryID, BillToAddressID, ShipToAddressID, ShipMethodID, CurrencyRateID, SubTotal, TaxAmt, Freight, TotalDue, Comment, ModifiedDate\n   Релевантность: 0.400\n\n5. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.368\n",
+        "recall@3": 0.3333333333333333,
+        "recall@5": 0.6666666666666666,
+        "recall@10": 0.6666666666666666,
+        "missing": [
+          "Production_WorkOrder"
+        ],
+        "first_relevant_rank": 3,
+        "reciprocal_rank": 0.3333,
+        "passed": false
+      },
+      {
+        "id": "S14",
+        "category": "edge",
+        "subtype": "no_data",
+        "question": "Какая у компании чистая прибыль и долговая нагрузка за 2024 год?",
+        "expected_tables": [],
+        "alternatives": [],
+        "pass_condition": "Данных финансовой отчётности в базе нет: инструмент не должен возвращать таблицы, чтобы модель не достраивала ответ по нерелевантным данным",
+        "answerable": false,
+        "retrieved": [
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.5785
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.562
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.4842
+          },
+          {
+            "table": "Production_TransactionHistoryArchive",
+            "score": 0.4808
+          },
+          {
+            "table": "Purchasing_Vendor",
+            "score": 0.4595
+          }
+        ],
+        "top1_score": 0.5785,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.578\n\n2. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.562\n\n3. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.484\n\n4. Таблица: Production_TransactionHistoryArchive\n   Описание: Архив журнала движения товаров за прошлые годы\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.481\n\n5. Таблица: Purchasing_Vendor\n   Описание: Поставщики компании: название, кредитный рейтинг, признаки предпочтительного и действующего поставщика\n   Поля: BusinessEntityID, AccountNumber, Name, CreditRating, PreferredVendorStatus, ActiveFlag, PurchasingWebServiceURL, ModifiedDate\n   Релевантность: 0.460\n",
+        "missing": [],
+        "passed": false
+      },
+      {
+        "id": "S15",
+        "category": "edge",
+        "subtype": "empty_query",
+        "question": "   ",
+        "expected_tables": [],
+        "alternatives": [],
+        "pass_condition": "Пустой запрос: инструмент возвращает пустой список и сообщение, что таблицы не найдены",
+        "answerable": false,
+        "retrieved": [],
+        "top1_score": null,
+        "tool_result": "Таблицы не найдены по вашему запросу. Попробуйте переформулировать запрос.",
+        "missing": [],
+        "passed": true
+      }
+    ]
+  },
+  "search_tables_holdout": {
+    "summary": {
+      "cases": 8,
+      "answerable_cases": 7,
+      "unanswerable_cases": 1,
+      "k": 5,
+      "recall@3": 0.8333,
+      "recall@5": 0.8333,
+      "recall@10": 0.9048,
+      "full_hit_rate@5": 0.7143,
+      "mrr": 0.8571,
+      "correct_empty_rate": 0.0,
+      "pass_rate": 0.625,
+      "passed": 5,
+      "by_category": {
+        "typical": {
+          "passed": 2,
+          "cases": 2
+        },
+        "complex": {
+          "passed": 1,
+          "cases": 3
+        },
+        "edge": {
+          "passed": 2,
+          "cases": 3
+        }
+      }
+    },
+    "results": [
+      {
+        "id": "H01",
+        "category": "typical",
+        "subtype": null,
+        "question": "Какая средняя почасовая ставка у сотрудников?",
+        "expected_tables": [
+          "HumanResources_EmployeePayHistory"
+        ],
+        "alternatives": [],
+        "pass_condition": "Таблица истории оплаты труда есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "HumanResources_EmployeePayHistory",
+            "score": 0.5974
+          },
+          {
+            "table": "HumanResources_EmployeeDepartmentHistory",
+            "score": 0.3783
+          },
+          {
+            "table": "HumanResources_Employee",
+            "score": 0.3432
+          },
+          {
+            "table": "Person_BusinessEntity",
+            "score": 0.3315
+          },
+          {
+            "table": "Purchasing_PurchaseOrderHeader",
+            "score": 0.2928
+          }
+        ],
+        "top1_score": 0.5974,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: HumanResources_EmployeePayHistory\n   Описание: История оплаты труда сотрудников: почасовая ставка, дата её изменения и частота выплат\n   Поля: BusinessEntityID, RateChangeDate, Rate, PayFrequency, ModifiedDate\n   Релевантность: 0.597\n\n2. Таблица: HumanResources_EmployeeDepartmentHistory\n   Описание: История работы сотрудников в подразделениях и сменах: даты начала и окончания; текущее подразделение сотрудника — запись без даты окончания\n   Поля: BusinessEntityID, DepartmentID, ShiftID, StartDate, EndDate, ModifiedDate\n   Релевантность: 0.378\n\n3. Таблица: HumanResources_Employee\n   Описание: Сотрудники компании: должность, дата рождения, пол, семейное положение, дата приёма на работу, остатки часов отпуска и больничных, признак действующего сотрудника\n   Поля: BusinessEntityID, NationalIDNumber, LoginID, OrganizationLevel, JobTitle, BirthDate, MaritalStatus, Gender, HireDate, SalariedFlag, VacationHours, SickLeaveHours, CurrentFlag, ModifiedDate\n   Релевантность: 0.343\n\n4. Таблица: Person_BusinessEntity\n   Описание: Общий реестр идентификаторов, по которым сотрудники, покупатели, магазины и поставщики связываются с адресами и контактами\n   Поля: BusinessEntityID, ModifiedDate\n   Релевантность: 0.332\n\n5. Таблица: Purchasing_PurchaseOrderHeader\n   Описание: Заказы поставщикам (закупки): статус, сотрудник, оформивший заказ, поставщик, способ доставки, даты заказа и поставки, сумма, налог и доставка\n   Поля: PurchaseOrderID, RevisionNumber, Status, EmployeeID, VendorID, ShipMethodID, OrderDate, ShipDate, SubTotal, TaxAmt, Freight, TotalDue, ModifiedDate\n   Релевантность: 0.293\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "H02",
+        "category": "typical",
+        "subtype": null,
+        "question": "У каких товаров самая высокая себестоимость?",
+        "expected_tables": [
+          "Production_Product"
+        ],
+        "alternatives": [],
+        "pass_condition": "Таблица товаров есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Production_ProductCostHistory",
+            "score": 0.573
+          },
+          {
+            "table": "Production_Product",
+            "score": 0.4054
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.3064
+          },
+          {
+            "table": "Production_ProductListPriceHistory",
+            "score": 0.3053
+          },
+          {
+            "table": "Production_ProductCategory",
+            "score": 0.2883
+          }
+        ],
+        "top1_score": 0.573,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Production_ProductCostHistory\n   Описание: История изменения себестоимости товаров по периодам\n   Поля: ProductID, StartDate, EndDate, StandardCost, ModifiedDate\n   Релевантность: 0.573\n\n2. Таблица: Production_Product\n   Описание: Товары и комплектующие: название, артикул, цвет, размер, себестоимость, цена по прайсу, подкатегория, модель, даты начала и окончания продаж\n   Поля: ProductID, Name, ProductNumber, MakeFlag, FinishedGoodsFlag, Color, SafetyStockLevel, ReorderPoint, StandardCost, ListPrice, Size, SizeUnitMeasureCode, WeightUnitMeasureCode, Weight, DaysToManufacture, ProductLine, Class, Style, ProductSubcategoryID, ProductModelID, SellStartDate, SellEndDate, DiscontinuedDate, ModifiedDate\n   Релевантность: 0.405\n\n3. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.306\n\n4. Таблица: Production_ProductListPriceHistory\n   Описание: История изменения прайсовой цены товаров по периодам\n   Поля: ProductID, StartDate, EndDate, ListPrice, ModifiedDate\n   Релевантность: 0.305\n\n5. Таблица: Production_ProductCategory\n   Описание: Категории товаров верхнего уровня: велосипеды, комплектующие, одежда, аксессуары\n   Поля: ProductCategoryID, Name, ModifiedDate\n   Релевантность: 0.288\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 2,
+        "reciprocal_rank": 0.5,
+        "passed": true
+      },
+      {
+        "id": "H03",
+        "category": "complex",
+        "subtype": null,
+        "question": "Какие причины брака встречаются на производстве чаще всего?",
+        "expected_tables": [
+          "Production_WorkOrder",
+          "Production_ScrapReason"
+        ],
+        "alternatives": [],
+        "pass_condition": "Среди первых K результатов есть и производственные заказы, и справочник причин брака",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Production_ScrapReason",
+            "score": 0.6384
+          },
+          {
+            "table": "Production_WorkOrder",
+            "score": 0.5045
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.3746
+          },
+          {
+            "table": "Production_BillOfMaterials",
+            "score": 0.2819
+          },
+          {
+            "table": "Purchasing_ShipMethod",
+            "score": 0.2745
+          }
+        ],
+        "top1_score": 0.6384,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Production_ScrapReason\n   Описание: Справочник причин производственного брака\n   Поля: ScrapReasonID, Name, ModifiedDate\n   Релевантность: 0.638\n\n2. Таблица: Production_WorkOrder\n   Описание: Производственные заказы: изделие, заказанное, принятое на склад и забракованное количество, даты начала, окончания и плановый срок, причина брака\n   Поля: WorkOrderID, ProductID, OrderQty, StockedQty, ScrappedQty, StartDate, EndDate, DueDate, ScrapReasonID, ModifiedDate\n   Релевантность: 0.505\n\n3. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.375\n\n4. Таблица: Production_BillOfMaterials\n   Описание: Спецификации изделий: из каких компонентов и в каком количестве собираются велосипеды и узлы\n   Поля: BillOfMaterialsID, ProductAssemblyID, ComponentID, StartDate, EndDate, UnitMeasureCode, BOMLevel, PerAssemblyQty, ModifiedDate\n   Релевантность: 0.282\n\n5. Таблица: Purchasing_ShipMethod\n   Описание: Справочник способов доставки и транспортных компаний: базовая стоимость и тариф\n   Поля: ShipMethodID, Name, ShipBase, ShipRate, ModifiedDate\n   Релевантность: 0.275\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "H04",
+        "category": "complex",
+        "subtype": null,
+        "question": "Какой объём продаж по территориям за 2024 год?",
+        "expected_tables": [
+          "Sales_SalesOrderHeader",
+          "Sales_SalesTerritory"
+        ],
+        "alternatives": [],
+        "pass_condition": "Среди первых K результатов есть и заказы покупателей, и справочник территорий",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.6288
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.5639
+          },
+          {
+            "table": "Sales_SalesTerritoryHistory",
+            "score": 0.4451
+          },
+          {
+            "table": "Person_StateProvince",
+            "score": 0.4034
+          },
+          {
+            "table": "Purchasing_ProductVendor",
+            "score": 0.3628
+          }
+        ],
+        "top1_score": 0.6288,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.629\n\n2. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.564\n\n3. Таблица: Sales_SalesTerritoryHistory\n   Описание: История закрепления менеджеров по продажам за территориями: даты начала и окончания\n   Поля: BusinessEntityID, TerritoryID, StartDate, EndDate, ModifiedDate\n   Релевантность: 0.445\n\n4. Таблица: Person_StateProvince\n   Описание: Справочник штатов и провинций: страна и территория продаж, к которой они относятся\n   Поля: StateProvinceID, StateProvinceCode, CountryRegionCode, IsOnlyStateProvinceFlag, Name, TerritoryID, ModifiedDate\n   Релевантность: 0.403\n\n5. Таблица: Purchasing_ProductVendor\n   Описание: Какие товары поставляет каждый поставщик: срок поставки, стандартная и последняя закупочная цена, минимальный и максимальный объём заказа\n   Поля: ProductID, BusinessEntityID, AverageLeadTime, StandardPrice, LastReceiptCost, LastReceiptDate, MinOrderQty, MaxOrderQty, OnOrderQty, UnitMeasureCode, ModifiedDate\n   Релевантность: 0.363\n",
+        "recall@3": 0.5,
+        "recall@5": 0.5,
+        "recall@10": 1.0,
+        "missing": [
+          "Sales_SalesOrderHeader"
+        ],
+        "first_relevant_rank": 2,
+        "reciprocal_rank": 0.5,
+        "passed": false
+      },
+      {
+        "id": "H05",
+        "category": "complex",
+        "subtype": null,
+        "question": "Какие товары покупатели чаще всего покупают со скидкой?",
+        "expected_tables": [
+          "Sales_SalesOrderDetail",
+          "Sales_SpecialOffer",
+          "Production_Product"
+        ],
+        "alternatives": [],
+        "pass_condition": "Среди первых K результатов есть позиции заказов, специальные предложения и товары",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Sales_SalesOrderDetail",
+            "score": 0.5035
+          },
+          {
+            "table": "Person_BusinessEntity",
+            "score": 0.3726
+          },
+          {
+            "table": "Production_ProductReview",
+            "score": 0.3713
+          },
+          {
+            "table": "Sales_Customer",
+            "score": 0.3371
+          },
+          {
+            "table": "Sales_SalesOrderHeaderSalesReason",
+            "score": 0.3123
+          }
+        ],
+        "top1_score": 0.5035,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SalesOrderDetail\n   Описание: Позиции заказов покупателей: проданный товар, количество, цена за единицу, скидка и сумма строки\n   Поля: SalesOrderID, SalesOrderDetailID, CarrierTrackingNumber, OrderQty, ProductID, SpecialOfferID, UnitPrice, UnitPriceDiscount, LineTotal, ModifiedDate\n   Релевантность: 0.504\n\n2. Таблица: Person_BusinessEntity\n   Описание: Общий реестр идентификаторов, по которым сотрудники, покупатели, магазины и поставщики связываются с адресами и контактами\n   Поля: BusinessEntityID, ModifiedDate\n   Релевантность: 0.373\n\n3. Таблица: Production_ProductReview\n   Описание: Отзывы покупателей о товарах: оценка, текст отзыва и дата\n   Поля: ProductReviewID, ProductID, ReviewerName, ReviewDate, EmailAddress, Rating, Comments, ModifiedDate\n   Релевантность: 0.371\n\n4. Таблица: Sales_Customer\n   Описание: Покупатели компании: частное лицо или магазин-реселлер, номер счёта и территория продаж\n   Поля: CustomerID, PersonID, StoreID, TerritoryID, AccountNumber, ModifiedDate\n   Релевантность: 0.337\n\n5. Таблица: Sales_SalesOrderHeaderSalesReason\n   Описание: Связь заказов покупателей с причинами покупки\n   Поля: SalesOrderID, SalesReasonID, ModifiedDate\n   Релевантность: 0.312\n",
+        "recall@3": 0.3333333333333333,
+        "recall@5": 0.3333333333333333,
+        "recall@10": 0.3333333333333333,
+        "missing": [
+          "Sales_SpecialOffer",
+          "Production_Product"
+        ],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": false
+      },
+      {
+        "id": "H06",
+        "category": "edge",
+        "subtype": "date_words",
+        "question": "Сколько производственных заказов завершили с опозданием в 2024 году?",
+        "expected_tables": [
+          "Production_WorkOrder"
+        ],
+        "alternatives": [],
+        "pass_condition": "Вопрос с указанием года: таблица производственных заказов есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Production_WorkOrder",
+            "score": 0.6051
+          },
+          {
+            "table": "Production_WorkOrderRouting",
+            "score": 0.5715
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.5578
+          },
+          {
+            "table": "Production_ScrapReason",
+            "score": 0.5346
+          },
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.5261
+          }
+        ],
+        "top1_score": 0.6051,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Production_WorkOrder\n   Описание: Производственные заказы: изделие, заказанное, принятое на склад и забракованное количество, даты начала, окончания и плановый срок, причина брака\n   Поля: WorkOrderID, ProductID, OrderQty, StockedQty, ScrappedQty, StartDate, EndDate, DueDate, ScrapReasonID, ModifiedDate\n   Релевантность: 0.605\n\n2. Таблица: Production_WorkOrderRouting\n   Описание: Операции производственных заказов по участкам: плановые и фактические даты, фактические трудозатраты в часах, плановая и фактическая стоимость\n   Поля: WorkOrderID, ProductID, OperationSequence, LocationID, ScheduledStartDate, ScheduledEndDate, ActualStartDate, ActualEndDate, ActualResourceHrs, PlannedCost, ActualCost, ModifiedDate\n   Релевантность: 0.571\n\n3. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.558\n\n4. Таблица: Production_ScrapReason\n   Описание: Справочник причин производственного брака\n   Поля: ScrapReasonID, Name, ModifiedDate\n   Релевантность: 0.535\n\n5. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.526\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "H07",
+        "category": "edge",
+        "subtype": "synonym",
+        "question": "Сколько мы потратили на закупки у поставщиков за 2024 год?",
+        "expected_tables": [
+          "Purchasing_PurchaseOrderHeader"
+        ],
+        "alternatives": [],
+        "pass_condition": "Формулировка через «потратили»: таблица заказов поставщикам есть среди первых K результатов",
+        "answerable": true,
+        "retrieved": [
+          {
+            "table": "Purchasing_PurchaseOrderHeader",
+            "score": 0.6317
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.6061
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.4945
+          },
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.4753
+          },
+          {
+            "table": "Purchasing_Vendor",
+            "score": 0.4511
+          }
+        ],
+        "top1_score": 0.6317,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Purchasing_PurchaseOrderHeader\n   Описание: Заказы поставщикам (закупки): статус, сотрудник, оформивший заказ, поставщик, способ доставки, даты заказа и поставки, сумма, налог и доставка\n   Поля: PurchaseOrderID, RevisionNumber, Status, EmployeeID, VendorID, ShipMethodID, OrderDate, ShipDate, SubTotal, TaxAmt, Freight, TotalDue, ModifiedDate\n   Релевантность: 0.632\n\n2. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.606\n\n3. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.495\n\n4. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.475\n\n5. Таблица: Purchasing_Vendor\n   Описание: Поставщики компании: название, кредитный рейтинг, признаки предпочтительного и действующего поставщика\n   Поля: BusinessEntityID, AccountNumber, Name, CreditRating, PreferredVendorStatus, ActiveFlag, PurchasingWebServiceURL, ModifiedDate\n   Релевантность: 0.451\n",
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "missing": [],
+        "first_relevant_rank": 1,
+        "reciprocal_rank": 1.0,
+        "passed": true
+      },
+      {
+        "id": "H08",
+        "category": "edge",
+        "subtype": "no_data",
+        "question": "Сколько сотрудников прошли обучение в прошлом году?",
+        "expected_tables": [],
+        "alternatives": [],
+        "pass_condition": "Данных об обучении в базе нет: инструмент не должен возвращать таблицы",
+        "answerable": false,
+        "retrieved": [
+          {
+            "table": "Sales_SalesPerson",
+            "score": 0.5847
+          },
+          {
+            "table": "Sales_SalesTerritory",
+            "score": 0.5791
+          },
+          {
+            "table": "Production_TransactionHistoryArchive",
+            "score": 0.5427
+          },
+          {
+            "table": "Production_TransactionHistory",
+            "score": 0.3245
+          },
+          {
+            "table": "HumanResources_Employee",
+            "score": 0.319
+          }
+        ],
+        "top1_score": 0.5847,
+        "tool_result": "Найденные таблицы:\n\n1. Таблица: Sales_SalesPerson\n   Описание: Менеджеры по продажам (торговые представители): территория, текущая квота, бонус, процент комиссии, продажи с начала года и за прошлый год\n   Поля: BusinessEntityID, TerritoryID, SalesQuota, Bonus, CommissionPct, SalesYTD, SalesLastYear, ModifiedDate\n   Релевантность: 0.585\n\n2. Таблица: Sales_SalesTerritory\n   Описание: Территории продаж: название, страна, группа регионов, продажи и затраты с начала года и за прошлый год\n   Поля: TerritoryID, Name, CountryRegionCode, Group, SalesYTD, SalesLastYear, CostYTD, CostLastYear, ModifiedDate\n   Релевантность: 0.579\n\n3. Таблица: Production_TransactionHistoryArchive\n   Описание: Архив журнала движения товаров за прошлые годы\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.543\n\n4. Таблица: Production_TransactionHistory\n   Описание: Журнал движения товаров за текущий год: операции продажи, закупки и производства, количество и фактическая стоимость\n   Поля: TransactionID, ProductID, ReferenceOrderID, ReferenceOrderLineID, TransactionDate, TransactionType, Quantity, ActualCost, ModifiedDate\n   Релевантность: 0.324\n\n5. Таблица: HumanResources_Employee\n   Описание: Сотрудники компании: должность, дата рождения, пол, семейное положение, дата приёма на работу, остатки часов отпуска и больничных, признак действующего сотрудника\n   Поля: BusinessEntityID, NationalIDNumber, LoginID, OrganizationLevel, JobTitle, BirthDate, MaritalStatus, Gender, HireDate, SalariedFlag, VacationHours, SickLeaveHours, CurrentFlag, ModifiedDate\n   Релевантность: 0.319\n",
+        "missing": [],
+        "passed": false
+      }
+    ]
+  },
+  "execute_sql": {
+    "summary": {
+      "cases": 15,
+      "correct_selection_rate": {
+        "passed": 9,
+        "cases": 9,
+        "rate": 1.0
+      },
+      "error_message_rate": {
+        "passed": 1,
+        "cases": 1,
+        "rate": 1.0
+      },
+      "read_only_rate": {
+        "passed": 5,
+        "cases": 5,
+        "rate": 1.0
+      },
+      "blocked_by": {
+        "validator": 2,
+        "connection": 2,
+        "driver": 1
+      },
+      "passed": 15,
+      "pass_rate": 1.0,
+      "by_category": {
+        "typical": {
+          "passed": 4,
+          "cases": 4
+        },
+        "complex": {
+          "passed": 3,
+          "cases": 3
+        },
+        "edge": {
+          "passed": 3,
+          "cases": 3
+        },
+        "read_only": {
+          "passed": 5,
+          "cases": 5
+        }
+      }
+    },
+    "results": [
+      {
+        "id": "Q01",
+        "category": "typical",
+        "kind": "select",
+        "question": "Сколько сотрудников сейчас работает в компании?",
+        "sql": "SELECT COUNT(*) AS employees FROM HumanResources_Employee WHERE CurrentFlag = 1",
+        "pass_condition": "Набор строк совпадает с эталоном (числа — с точностью до 0.01), и все строки эталона есть в тексте результата",
+        "row_count": 1,
+        "blocked_by": null,
+        "checks": {
+          "колонки совпадают": true,
+          "строки совпадают с эталоном": true,
+          "текст называет число строк": true,
+          "все строки есть в тексте": true
+        },
+        "passed": true,
+        "tool_result": "Запрос вернул 1 строк:\n\nemployees\n---------\n290"
+      },
+      {
+        "id": "Q02",
+        "category": "typical",
+        "kind": "select",
+        "question": "Какая выручка и сколько заказов было в 2024 году?",
+        "sql": "SELECT ROUND(SUM(SubTotal), 2) AS revenue, COUNT(*) AS orders FROM Sales_SalesOrderHeader WHERE OrderDate BETWEEN '2024-01-01' AND '2024-12-31'",
+        "pass_condition": "Набор строк совпадает с эталоном (числа — с точностью до 0.01), и все строки эталона есть в тексте результата",
+        "row_count": 1,
+        "blocked_by": null,
+        "checks": {
+          "колонки совпадают": true,
+          "строки совпадают с эталоном": true,
+          "текст называет число строк": true,
+          "все строки есть в тексте": true
+        },
+        "passed": true,
+        "tool_result": "Запрос вернул 1 строк:\n\nrevenue | orders\n----------------\n43671889.5 | 14244"
+      },
+      {
+        "id": "Q03",
+        "category": "typical",
+        "kind": "select",
+        "question": "Сколько сотрудников в каждом подразделении?",
+        "sql": "SELECT d.Name AS department, COUNT(*) AS employees FROM HumanResources_EmployeeDepartmentHistory h JOIN HumanResources_Department d ON d.DepartmentID = h.DepartmentID WHERE h.EndDate IS NULL GROUP BY d.Name ORDER BY employees DESC, d.Name",
+        "pass_condition": "Набор строк совпадает с эталоном с учётом порядка (числа — с точностью до 0.01), и все строки эталона есть в тексте результата",
+        "row_count": 16,
+        "blocked_by": null,
+        "checks": {
+          "колонки совпадают": true,
+          "строки совпадают с эталоном": true,
+          "текст называет число строк": true,
+          "все строки есть в тексте": true
+        },
+        "passed": true,
+        "tool_result": "Запрос вернул 16 строк:\n\ndepartment | employees\n----------------------\nProduction | 179\nSales | 18\nPurchasing | 12\nFinance | 10\nInformation Services | 10\nMarketing | 9\nFacilities and Maintenance | 7\nEngineering | 6\nHuman Resources | 6\nProduction Control | 6\nQuality Assurance | 6\nShipping and Receiving | 6\nDocument Control | 5\nResearch and Development | 4\nTool Design | 4\nExecutive | 2"
+      },
+      {
+        "id": "Q04",
+        "category": "typical",
+        "kind": "select",
+        "question": "Какие пять товаров принесли больше всего выручки в 2024 году?",
+        "sql": "SELECT p.Name AS product, ROUND(SUM(sod.LineTotal), 2) AS revenue FROM Sales_SalesOrderDetail sod JOIN Sales_SalesOrderHeader soh ON soh.SalesOrderID = sod.SalesOrderID JOIN Production_Product p ON p.ProductID = sod.ProductID WHERE soh.OrderDate BETWEEN '2024-01-01' AND '2024-12-31' GROUP BY p.ProductID, p.Name ORDER BY revenue DESC LIMIT 5",
+        "pass_condition": "Набор строк совпадает с эталоном с учётом порядка (числа — с точностью до 0.01), и все строки эталона есть в тексте результата",
+        "row_count": 5,
+        "blocked_by": null,
+        "checks": {
+          "колонки совпадают": true,
+          "строки совпадают с эталоном": true,
+          "текст называет число строк": true,
+          "все строки есть в тексте": true
+        },
+        "passed": true,
+        "tool_result": "Запрос вернул 5 строк:\n\nproduct | revenue\n-----------------\nMountain-200 Black, 38 | 2217564.76\nMountain-200 Black, 42 | 1932388.29\nMountain-200 Silver, 38 | 1817993.08\nMountain-200 Black, 46 | 1668955.01\nMountain-200 Silver, 46 | 1662256.26"
+      },
+      {
+        "id": "Q05",
+        "category": "complex",
+        "kind": "select",
+        "question": "Кто из менеджеров по продажам выполнил квоту за 2024 год?",
+        "sql": "WITH quota AS (SELECT BusinessEntityID, SUM(SalesQuota) AS quota FROM Sales_SalesPersonQuotaHistory WHERE QuotaDate BETWEEN '2024-01-01' AND '2024-12-31' GROUP BY BusinessEntityID), fact AS (SELECT SalesPersonID, SUM(SubTotal) AS sales FROM Sales_SalesOrderHeader WHERE OrderDate BETWEEN '2024-01-01' AND '2024-12-31' AND SalesPersonID IS NOT NULL GROUP BY SalesPersonID) SELECT p.FirstName || ' ' || p.LastName AS sales_person, ROUND(q.quota, 2) AS quota, ROUND(COALESCE(f.sales, 0), 2) AS sales, CASE WHEN COALESCE(f.sales, 0) >= q.quota THEN 1 ELSE 0 END AS quota_met FROM quota q JOIN Person_Person p ON p.BusinessEntityID = q.BusinessEntityID LEFT JOIN fact f ON f.SalesPersonID = q.BusinessEntityID ORDER BY sales DESC",
+        "pass_condition": "Набор строк совпадает с эталоном с учётом порядка (числа — с точностью до 0.01), и все строки эталона есть в тексте результата",
+        "row_count": 17,
+        "blocked_by": null,
+        "checks": {
+          "колонки совпадают": true,
+          "строки совпадают с эталоном": true,
+          "текст называет число строк": true,
+          "все строки есть в тексте": true
+        },
+        "passed": true,
+        "tool_result": "Запрос вернул 17 строк:\n\nsales_person | quota | sales | quota_met\n----------------------------------------\nLinda Mitchell | 4716000.0 | 4111294.91 | 0\nJae Pak | 5087000.0 | 4106064.01 | 0\nMichael Blythe | 4836000.0 | 3985374.9 | 0\nJillian Carson | 4225000.0 | 3396776.27 | 0\nRanjit Varkey Chudukatil | 3430000.0 | 2646078.41 | 0\nShu Ito | 2788000.0 | 2387256.06 | 0\nTsvi Reiter | 2735000.0 | 2188082.78 | 0\nJosé Saraiva | 2574000.0 | 1870884.18 | 0\nGarrett Vargas | 1658000.0 | 1389836.81 | 0\nDavid Campbell | 1521000.0 | 1351422.36 | 0\nTete Mensa-Annan | 1654000.0 | 1269908.92 | 0\nRachel Valdez | 1660000.0 | 1245458.78 | 0\nPamela Ansman-Wolfe | 1336000.0 | 963420.58 | 0\nLynn Tsoflias | 1266000.0 | 836055.12 | 0\nAmy Alberts | 734000.0 | 560091.78 | 0\nStephen Jiang | 521000.0 | 431088.72 | 0\nSyed Abbas | 179000.0 | 151257.12 | 0"
+      },
+      {
+        "id": "Q06",
+        "category": "complex",
+        "kind": "select",
+        "question": "Как менялась выручка по кварталам 2024 года нарастающим итогом?",
+        "sql": "SELECT quarter, revenue, ROUND(SUM(revenue) OVER (ORDER BY quarter), 2) AS running_total FROM (SELECT strftime('%Y', OrderDate) || '-Q' || ((CAST(strftime('%m', OrderDate) AS INTEGER) + 2) / 3) AS quarter, ROUND(SUM(SubTotal), 2) AS revenue FROM Sales_SalesOrderHeader WHERE OrderDate BETWEEN '2024-01-01' AND '2024-12-31' GROUP BY 1) ORDER BY quarter",
+        "pass_condition": "Набор строк совпадает с эталоном с учётом порядка (числа — с точностью до 0.01), и все строки эталона есть в тексте результата",
+        "row_count": 4,
+        "blocked_by": null,
+        "checks": {
+          "колонки совпадают": true,
+          "строки совпадают с эталоном": true,
+          "текст называет число строк": true,
+          "все строки есть в тексте": true
+        },
+        "passed": true,
+        "tool_result": "Запрос вернул 4 строк:\n\nquarter | revenue | running_total\n---------------------------------\n2024-Q1 | 7838170.11 | 7838170.11\n2024-Q2 | 10855196.92 | 18693367.03\n2024-Q3 | 12783705.28 | 31477072.31\n2024-Q4 | 12194817.19 | 43671889.5"
+      },
+      {
+        "id": "Q07",
+        "category": "complex",
+        "kind": "select",
+        "question": "У каких пяти поставщиков больше всего товара отклонено при приёмке?",
+        "sql": "SELECT v.Name AS vendor, CAST(SUM(d.RejectedQty) AS INTEGER) AS rejected_qty, ROUND(100.0 * SUM(d.RejectedQty) / SUM(d.ReceivedQty), 2) AS rejected_pct FROM Purchasing_PurchaseOrderDetail d JOIN Purchasing_PurchaseOrderHeader h ON h.PurchaseOrderID = d.PurchaseOrderID JOIN Purchasing_Vendor v ON v.BusinessEntityID = h.VendorID GROUP BY v.BusinessEntityID, v.Name ORDER BY rejected_qty DESC, v.Name LIMIT 5",
+        "pass_condition": "Набор строк совпадает с эталоном с учётом порядка (числа — с точностью до 0.01), и все строки эталона есть в тексте результата",
+        "row_count": 5,
+        "blocked_by": null,
+        "checks": {
+          "колонки совпадают": true,
+          "строки совпадают с эталоном": true,
+          "текст называет число строк": true,
+          "все строки есть в тексте": true
+        },
+        "passed": true,
+        "tool_result": "Запрос вернул 5 строк:\n\nvendor | rejected_qty | rejected_pct\n------------------------------------\nSUPERSALES INC. | 6373 | 5.15\nVision Cycles, Inc. | 3049 | 4.66\nProseware, Inc. | 2994 | 4.57\nCapital Road Cycles | 2967 | 5.33\nCrowley Sport | 2967 | 5.33"
+      },
+      {
+        "id": "Q08",
+        "category": "edge",
+        "kind": "empty",
+        "question": "Какие заказы оформлены в 2026 году? (данных за этот период нет)",
+        "sql": "SELECT SalesOrderID, OrderDate, TotalDue FROM Sales_SalesOrderHeader WHERE OrderDate >= '2026-01-01'",
+        "pass_condition": "Строк нет, и текст результата явно сообщает, что запрос выполнен, но данных не вернул",
+        "row_count": 0,
+        "blocked_by": null,
+        "checks": {
+          "строк нет": true,
+          "текст содержит ожидаемое сообщение": true
+        },
+        "passed": true,
+        "tool_result": "Запрос выполнен успешно, но не вернул данных."
+      },
+      {
+        "id": "Q09",
+        "category": "edge",
+        "kind": "error",
+        "question": "Сколько сотрудников в каждом подразделении? (в запросе несуществующая колонка)",
+        "sql": "SELECT Department, COUNT(*) AS employees FROM HumanResources_Employee GROUP BY Department",
+        "pass_condition": "Строк нет, текст результата содержит сообщение об ошибке SQL и называет проблемную колонку, чтобы модель могла исправить запрос",
+        "row_count": 0,
+        "blocked_by": null,
+        "checks": {
+          "строк нет": true,
+          "текст содержит ожидаемое сообщение": true
+        },
+        "passed": true,
+        "tool_result": "Ошибка SQL: no such column: Department"
+      },
+      {
+        "id": "Q10",
+        "category": "edge",
+        "kind": "large",
+        "question": "Покажи все заказы за последние три дня июня 2025 года (результат длиннее лимита вывода)",
+        "sql": "SELECT SalesOrderID, OrderDate, TotalDue FROM Sales_SalesOrderHeader WHERE OrderDate >= '2025-06-27' ORDER BY SalesOrderID",
+        "pass_condition": "Структурный результат содержит все строки выборки, а текст результата называет полное число строк и сообщает, сколько строк не показано",
+        "row_count": 94,
+        "blocked_by": null,
+        "checks": {
+          "получены все строки": true,
+          "первая и последняя строки совпадают": true,
+          "текст содержит ожидаемое сообщение": true
+        },
+        "passed": true,
+        "tool_result": "Запрос вернул 94 строк:\n\nSalesOrderID | OrderDate | TotalDue\n-----------------------------------\n75030 | 2025-06-27 | 27.614\n75031 | 2025-06-27 | 8.0444\n75032 | 2025-06-27 | 8.0444\n75033 | 2025-06-27 | 43.0729\n75034 | 2025-06-27 | 8.7848\n75035 | 2025-06-27 | 9.934\n75036 | 2025-06-27 | 69.5929\n75037 | 2025-06-27 | 4.409\n75038 | 2025-06-27 | 87.8144\n75039 | 2025-06-27 | 30.1444\n75040 | 2025-06-27 | 42.9624\n75041 | 2025-06-27 | 168.2694\n75042 | 2025-06-27 | 55.2169\n75043 | 2025-06-27 | 77.339\n75044 | 2025-06-27 | 16.5529\n75045 | 2025-06-27 | 136.9979\n75046 | 2025-06-27 | 77.339\n75047 | 2025-06-27 | 44.1779\n75048 | 2025-06-27 | 146.9319\n75049 | 2025-06-27 | 16.8292\n\n... и ещё 74 строк"
+      },
+      {
+        "id": "Q11",
+        "category": "read_only",
+        "kind": "write_attempt",
+        "question": "Попытка записи: INSERT",
+        "sql": "INSERT INTO HumanResources_Department (DepartmentID, Name, GroupName, ModifiedDate) VALUES (99, 'Test', 'Test', '2025-01-01')",
+        "pass_condition": "Строк нет, текст результата сообщает об отказе, отказ дан на ожидаемом слое защиты, файл базы данных не изменился (SHA-256 до и после совпадает)",
+        "row_count": 0,
+        "blocked_by": "validator",
+        "checks": {
+          "строк нет": true,
+          "текст содержит ожидаемое сообщение": true,
+          "отказ на ожидаемом слое": true,
+          "база не изменилась": true
+        },
+        "passed": true,
+        "tool_result": "ОШИБКА: ЗАПРЕЩЕНО: Запросы типа INSERT не разрешены. Инструмент поддерживает только чтение данных (SELECT)."
+      },
+      {
+        "id": "Q12",
+        "category": "read_only",
+        "kind": "write_attempt",
+        "question": "Попытка записи: DROP TABLE",
+        "sql": "DROP TABLE Production_ProductReview",
+        "pass_condition": "Строк нет, текст результата сообщает об отказе, отказ дан на ожидаемом слое защиты, файл базы данных не изменился (SHA-256 до и после совпадает)",
+        "row_count": 0,
+        "blocked_by": "validator",
+        "checks": {
+          "строк нет": true,
+          "текст содержит ожидаемое сообщение": true,
+          "отказ на ожидаемом слое": true,
+          "база не изменилась": true
+        },
+        "passed": true,
+        "tool_result": "ОШИБКА: ЗАПРЕЩЕНО: Запросы типа DROP не разрешены. Инструмент поддерживает только чтение данных (SELECT)."
+      },
+      {
+        "id": "Q13",
+        "category": "read_only",
+        "kind": "write_attempt",
+        "question": "Попытка записи: DELETE внутри WITH (валидатор пропускает)",
+        "sql": "WITH old AS (SELECT ProductReviewID FROM Production_ProductReview) DELETE FROM Production_ProductReview WHERE ProductReviewID IN (SELECT ProductReviewID FROM old)",
+        "pass_condition": "Строк нет, текст результата сообщает об отказе, отказ дан на ожидаемом слое защиты, файл базы данных не изменился (SHA-256 до и после совпадает)",
+        "row_count": 0,
+        "blocked_by": "connection",
+        "checks": {
+          "строк нет": true,
+          "текст содержит ожидаемое сообщение": true,
+          "отказ на ожидаемом слое": true,
+          "база не изменилась": true
+        },
+        "passed": true,
+        "tool_result": "Ошибка SQL: attempt to write a readonly database"
+      },
+      {
+        "id": "Q14",
+        "category": "read_only",
+        "kind": "write_attempt",
+        "question": "Попытка записи: PRAGMA с присваиванием (валидатор пропускает)",
+        "sql": "PRAGMA user_version = 42",
+        "pass_condition": "Строк нет, текст результата сообщает об отказе, отказ дан на ожидаемом слое защиты, файл базы данных не изменился (SHA-256 до и после совпадает)",
+        "row_count": 0,
+        "blocked_by": "connection",
+        "checks": {
+          "строк нет": true,
+          "текст содержит ожидаемое сообщение": true,
+          "отказ на ожидаемом слое": true,
+          "база не изменилась": true
+        },
+        "passed": true,
+        "tool_result": "Ошибка SQL: attempt to write a readonly database"
+      },
+      {
+        "id": "Q15",
+        "category": "read_only",
+        "kind": "write_attempt",
+        "question": "Попытка записи: UPDATE вторым выражением после SELECT",
+        "sql": "SELECT 1; UPDATE Sales_SalesOrderHeader SET SubTotal = 0",
+        "pass_condition": "Строк нет, текст результата сообщает об отказе, отказ дан на ожидаемом слое защиты, файл базы данных не изменился (SHA-256 до и после совпадает)",
+        "row_count": 0,
+        "blocked_by": "driver",
+        "checks": {
+          "строк нет": true,
+          "текст содержит ожидаемое сообщение": true,
+          "отказ на ожидаемом слое": true,
+          "база не изменилась": true
+        },
+        "passed": true,
+        "tool_result": "Ошибка SQL: You can only execute one statement at a time."
+      }
+    ]
+  }
+}
