@@ -945,7 +945,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output-svg",
         default=None,
-        help="Optional output path to save the breakeven SVG chart.",
+        help="Optional output path to save the linear-scale breakeven SVG chart.",
+    )
+    parser.add_argument(
+        "--output-svg-log",
+        default=None,
+        help="Optional output path to save the log-Y breakeven SVG chart.",
     )
     return parser
 
@@ -957,6 +962,7 @@ def _build_default_breakeven_series(
     tariffs: dict[str, Any],
     cases: dict[str, dict[str, Any]],
     manual_verdicts: dict[str, dict[str, Any]],
+    y_scale: str = "linear",
 ) -> dict[str, Any]:
     """Собирает данные для SVG-графика безубыточности (API vs 1× H100 PCIe 80GB Qwen4-35B-A3B-FP8)."""
     all_by_model: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -1000,11 +1006,11 @@ def _build_default_breakeven_series(
 
     # Постоянные расходы: амортизация $1000 + колокейшн $150 + электричество простоя $43 + MLOps $600 = $1793/мес
     # Переменные расходы: активная электроэнергия GPU (~$0.000030) + внешний эмбеддер text-embedding-3-small
-    return {
-        "title": "API vs собственный сервер Qwen4-35B-A3B-FP8 (1× H100 80GB), USD / мес",
+    title_suffix = " (лог. шкала Y)" if y_scale == "log" else " (линейная шкала Y)"
+    series: dict[str, Any] = {
+        "title": f"API vs собственный сервер Qwen4-35B-A3B-FP8 (1× H100 80GB){title_suffix}",
         "x_max": 80_000.0,
-        "y_scale": "log",
-        "y_min": 0.5,
+        "y_scale": y_scale,
         "expected_load": 500.0,
         "api_lines": api_lines,
         "server": {
@@ -1015,6 +1021,9 @@ def _build_default_breakeven_series(
             "color": "#111827",
         },
     }
+    if y_scale == "log":
+        series["y_min"] = 0.5
+    return series
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -1099,8 +1108,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             tariffs=tariffs,
             cases=cases,
             manual_verdicts=manual_verdicts,
+            y_scale="linear",
         )
         render_breakeven_svg(series, Path(args.output_svg))
+
+    if args.output_svg_log:
+        series_log = _build_default_breakeven_series(
+            latest_runs=latest_runs,
+            all_runs=all_runs,
+            tariffs=tariffs,
+            cases=cases,
+            manual_verdicts=manual_verdicts,
+            y_scale="log",
+        )
+        render_breakeven_svg(series_log, Path(args.output_svg_log))
 
     sys.stdout.write(report_md)
     return 0
