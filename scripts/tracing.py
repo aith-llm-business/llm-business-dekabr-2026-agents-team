@@ -141,10 +141,11 @@ def sanitize_error(
             raw_message = f"{raw_message} (cause: {type(cause).__name__}: {cause_msg})"
 
     text = raw_message
+    # Сначала целиком убираем URL, чтобы замена префикса BASE_URL не оставила путь и query-строку
+    text = _URL_PATTERN.sub("[REDACTED]", text)
     for secret in _collect_redaction_literals(extra_secrets):
         text = text.replace(secret, "[REDACTED]")
 
-    text = _URL_PATTERN.sub("[REDACTED]", text)
     text = _AUTH_HEADER_PATTERN.sub("[REDACTED]", text)
     text = _SK_KEY_PATTERN.sub("[REDACTED]", text)
 

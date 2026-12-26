@@ -190,6 +190,14 @@ class TestTracing(unittest.TestCase):
             with_cause = sanitize_error(cause_check)
             self.assertIn("inner detail", with_cause["message"])
 
+            # Префикс BASE_URL не должен ломать _URL_PATTERN и оставлять путь/query-строку
+            prefixed_url = sanitize_error(
+                RuntimeError(
+                    "POST https://llm.internal.example:8443/v1/chat/completions?api_key=leakme failed"
+                ),
+            )
+            self.assertEqual(prefixed_url["message"], "POST [REDACTED] failed")
+
     def test_llm_wrapper_raises_abort_before_max_llm_calls(self) -> None:
         raw_calls = 0
 
