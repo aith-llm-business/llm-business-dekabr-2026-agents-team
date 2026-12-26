@@ -425,6 +425,7 @@ class _TracingLLMClient:
         max_retries: int = DEFAULT_MAX_RETRIES,
         extra_secrets: Iterable[str] = (),
         pinned_provider: Optional[str] = None,
+        omit_temperature: bool = False,
     ) -> None:
         self._raw_client = raw_client
         self._trace = trace
@@ -435,6 +436,7 @@ class _TracingLLMClient:
         self._max_retries = max_retries
         self._extra_secrets = tuple(extra_secrets)
         self._pinned_provider = pinned_provider
+        self._omit_temperature = omit_temperature
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
     def _create(self, **kwargs: Any) -> Any:
@@ -445,6 +447,8 @@ class _TracingLLMClient:
 
         seq = self._trace.next_llm_seq()
         call_kwargs = dict(kwargs)
+        if self._omit_temperature:
+            call_kwargs.pop("temperature", None)
         if self._provider.lower() == "openrouter":
             extra_body = dict(call_kwargs.get("extra_body") or {})
             extra_body["usage"] = {"include": True}

@@ -780,6 +780,30 @@ class TestTracing(unittest.TestCase):
             finally:
                 provider2.close_all()
 
+    def test_llm_wrapper_omit_temperature_removes_temperature_kwarg(self) -> None:
+        captured: list[dict[str, object]] = []
+
+        def fake_create(**kwargs):
+            captured.append(dict(kwargs))
+            return _make_llm_response(content="ok", prompt_tokens=10, completion_tokens=5)
+
+        raw = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create)))
+        trace = RunTrace()
+        client = _TracingLLMClient(
+            raw,
+            trace,
+            deadline=time.monotonic() + 30.0,
+            provider="disputa",
+            omit_temperature=True,
+        )
+        client.chat.completions.create(
+            model="claude-sonnet-5-5",
+            messages=[{"role": "user", "content": "hi"}],
+            temperature=0.7,
+        )
+        self.assertEqual(len(captured), 1)
+        self.assertNotIn("temperature", captured[0])
+
 
 if __name__ == "__main__":
     unittest.main()

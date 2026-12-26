@@ -286,6 +286,7 @@ def run_single_case(
         if unused_client is not shared_llm_client and callable(close_unused):
             close_unused()
 
+        omit_temperature = model in {"claude-sonnet-5-5", "claude-haiku-5-5"}
         agent.client = _TracingLLMClient(
             shared_llm_client,
             run_trace,
@@ -296,6 +297,7 @@ def run_single_case(
             max_retries=max_retries,
             extra_secrets=secrets,
             pinned_provider=pinned_provider,
+            omit_temperature=omit_temperature,
         )
         agent.sql_tool._provider = DeadlineSQLiteProvider(
             str(db_path),
@@ -390,7 +392,7 @@ def run_single_case(
         "configured_model": model,
         "embedder": active_embed_model or "hashing",
         "config": {
-            "temperature": TEMPERATURE,
+            "temperature": None if omit_temperature else TEMPERATURE,
             "max_tokens": MAX_TOKENS,
             "search_limits": search_limits,
             "max_llm_calls": max_llm_calls,
