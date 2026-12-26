@@ -373,12 +373,24 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
             server_points.append((x_max, fixed + var_cost * x_max))
             y_candidates.append(fixed + var_cost * x_max)
 
-    y_max = _nice_ceiling(max(y_candidates) * 1.08)
+    y_scale = str(series.get("y_scale") or "linear").lower()
+    if y_scale not in {"linear", "log"}:
+        raise ValueError(f"Unsupported y_scale: {y_scale}")
+
+    y_min = 0.0
+    if y_scale == "log":
+        y_min = float(series.get("y_min") or 0.5)
+        if y_min <= 0:
+            raise ValueError("series['y_min'] must be > 0 for log scale")
+        peak_y = max([y_min * 10.0, *(v for v in y_candidates if v > 0)])
+        y_max = 10.0 ** math.ceil(math.log10(peak_y * 1.15))
+    else:
+        y_max = _nice_ceiling(max(y_candidates) * 1.08)
 
     width = 960
     height = 560
     margin_left = 84
-    margin_right = 44
+    margin_right = 76 if y_scale == "log" else 44
     margin_top = 64
     plot_w = width - margin_left - margin_right
     legend_rows = max(1, math.ceil((len(api_lines) + (1 if server else 0)) / 3))
@@ -388,8 +400,17 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
     def sx(x: float) -> float:
         return margin_left + (x / x_max) * plot_w
 
-    def sy(y: float) -> float:
-        return margin_top + plot_h - (y / y_max) * plot_h
+    if y_scale == "log":
+        log_min = math.log10(y_min)
+        log_max = math.log10(y_max)
+
+        def sy(y: float) -> float:
+            clamped = max(y_min, min(y_max, y))
+            return margin_top + plot_h - ((math.log10(clamped) - log_min) / (log_max - log_min)) * plot_h
+    else:
+
+        def sy(y: float) -> float:
+            return margin_top + plot_h - (y / y_max) * plot_h
 
     parts: list[str] = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -405,30 +426,65 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
         ),
     ]
 
-    # Сетка и деления осей
+    # Сетка и деления оси X
     n_ticks = 5
     for i in range(n_ticks + 1):
         frac = i / n_ticks
         xv = x_max * frac
         xp = sx(xv)
-        yv = y_max * frac
-        yp = sy(yv)
         parts.append(
             f'<line x1="{xp:.1f}" y1="{margin_top}" x2="{xp:.1f}" y2="{margin_top + plot_h}" '
-            'stroke="#e5e7eb" stroke-width="1"/>'
-        )
-        parts.append(
-            f'<line x1="{margin_left}" y1="{yp:.1f}" x2="{margin_left + plot_w}" y2="{yp:.1f}" '
             'stroke="#e5e7eb" stroke-width="1"/>'
         )
         parts.append(
             f'<text x="{xp:.1f}" y="{margin_top + plot_h + 20}" text-anchor="middle" '
             f'font-size="12" fill="#4b5563">{xml_escape(_format_axis_num(xv))}</text>'
         )
-        parts.append(
-            f'<text x="{margin_left - 10}" y="{yp + 4:.1f}" text-anchor="end" '
-            f'font-size="12" fill="#4b5563">{xml_escape(_format_usd_axis(yv))}</text>'
-        )
+
+    # Сетка и деления оси Y (линейная или логарифмическая)
+    if y_scale == "log":
+        exp_start = math.floor(math.log10(y_min))
+        exp_end = math.ceil(math.log10(y_max))
+        major_ticks: list[float] = []
+        if y_min < 10.0 ** math.ceil(math.log10(y_min)):
+            major_ticks.append(y_min)
+        for exp in range(exp_start, exp_end + 1):
+            base = 10.0 ** exp
+            if y_min <= base <= y_max and (not major_ticks or abs(base - major_ticks[-1]) > 1e-9):
+                major_ticks.append(base)
+            # Лёгкие промежуточные линии 2× и 5× внутри декады
+            for mult in (2.0, 5.0):
+                minor_v = base * mult
+                if y_min < minor_v < y_max:
+                    myp = sy(minor_v)
+                    parts.append(
+                        f'<line x1="{margin_left}" y1="{myp:.1f}" x2="{margin_left + plot_w}" '
+                        f'y2="{myp:.1f}" stroke="#f3f4f6" stroke-width="1"/>'
+                    )
+        for yv in major_ticks:
+            yp = sy(yv)
+            parts.append(
+                f'<line x1="{margin_left}" y1="{yp:.1f}" x2="{margin_left + plot_w}" y2="{yp:.1f}" '
+                'stroke="#e5e7eb" stroke-width="1"/>'
+            )
+            label_txt = f"${yv:g}" if yv < 1 else _format_usd_axis(yv)
+            parts.append(
+                f'<text x="{margin_left - 10}" y="{yp + 4:.1f}" text-anchor="end" '
+                f'font-size="12" fill="#4b5563">{xml_escape(label_txt)}</text>'
+            )
+    else:
+        for i in range(n_ticks + 1):
+            frac = i / n_ticks
+            yv = y_max * frac
+            yp = sy(yv)
+            parts.append(
+                f'<line x1="{margin_left}" y1="{yp:.1f}" x2="{margin_left + plot_w}" y2="{yp:.1f}" '
+                'stroke="#e5e7eb" stroke-width="1"/>'
+            )
+            parts.append(
+                f'<text x="{margin_left - 10}" y="{yp + 4:.1f}" text-anchor="end" '
+                f'font-size="12" fill="#4b5563">{xml_escape(_format_usd_axis(yv))}</text>'
+            )
 
     # Основные оси
     parts.append(
@@ -443,10 +499,13 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
         f'<text x="{margin_left + plot_w / 2:.1f}" y="{margin_top + plot_h + 44}" '
         'text-anchor="middle" font-size="13" fill="#1f2937">Задач в месяц</text>'
     )
+    y_axis_title = (
+        "Стоимость, USD / мес (лог. шкала)" if y_scale == "log" else "Стоимость, USD / мес"
+    )
     parts.append(
         f'<text x="22" y="{margin_top + plot_h / 2:.1f}" text-anchor="middle" '
         'font-size="13" fill="#1f2937" '
-        f'transform="rotate(-90 22 {margin_top + plot_h / 2:.1f})">Стоимость, USD / мес</text>'
+        f'transform="rotate(-90 22 {margin_top + plot_h / 2:.1f})">{y_axis_title}</text>'
     )
 
     # Вертикальные маркеры capacity и expected_load
@@ -485,16 +544,40 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
             )
 
     legend_items: list[tuple[str, str]] = []
+    right_labels: list[tuple[float, str, str]] = []
 
     # Кривые API
     for idx, line in enumerate(api_lines):
         label = str(line["label"])
         cpt = float(line["cost_per_task"])
         color = str(line.get("color") or _DEFAULT_PALETTE[idx % len(_DEFAULT_PALETTE)])
-        pts = f"{sx(0.0):.1f},{sy(0.0):.1f} {sx(x_max):.1f},{sy(cpt * x_max):.1f}"
-        parts.append(
-            f'<polyline points="{pts}" fill="none" stroke="{xml_escape(color)}" stroke-width="2.4"/>'
-        )
+        if y_scale == "log":
+            if cpt <= 0:
+                legend_items.append((label, color))
+                continue
+            x_start = y_min / cpt
+            if x_start <= x_max:
+                # Геометрическая сетка в начале + линейная до x_max для плавной логарифмической кривой
+                sample_xs: list[float] = [x_start]
+                log_x_start = math.log10(max(x_start, 1e-6))
+                log_x_max = math.log10(x_max)
+                for step in range(1, 60):
+                    sample_xs.append(10.0 ** (log_x_start + (log_x_max - log_x_start) * step / 60))
+                for step in range(1, 61):
+                    xv = x_start + (x_max - x_start) * step / 60
+                    sample_xs.append(xv)
+                sample_xs = sorted({min(x_max, max(x_start, xv)) for xv in sample_xs})
+                pts = " ".join(f"{sx(xv):.1f},{sy(cpt * xv):.1f}" for xv in sample_xs)
+                parts.append(
+                    f'<polyline points="{pts}" fill="none" stroke="{xml_escape(color)}" stroke-width="2.4"/>'
+                )
+                end_y = cpt * x_max
+                right_labels.append((sy(end_y) + 4.0, _format_usd_axis(end_y), color))
+        else:
+            pts = f"{sx(0.0):.1f},{sy(0.0):.1f} {sx(x_max):.1f},{sy(cpt * x_max):.1f}"
+            parts.append(
+                f'<polyline points="{pts}" fill="none" stroke="{xml_escape(color)}" stroke-width="2.4"/>'
+            )
         legend_items.append((label, color))
 
     # Кривая собственного сервера (ступенчатая при превышении capacity)
@@ -505,6 +588,9 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
         parts.append(
             f'<polyline points="{pts}" fill="none" stroke="{xml_escape(s_color)}" stroke-width="2.8"/>'
         )
+        if y_scale == "log" and server_points:
+            end_sy = server_points[-1][1]
+            right_labels.append((sy(end_sy) + 4.0, _format_usd_axis(end_sy), s_color))
         legend_items.append((s_label, s_color))
 
         # Точки пересечения (breakeven) API с каждым сегментом сервера
@@ -534,6 +620,19 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
                         f'font-size="11" fill="{xml_escape(color)}">'
                         f"BE {xml_escape(_format_axis_num(x_be))}</text>"
                     )
+
+    # Подписи значений на правом крае (с защитой от наложения)
+    if right_labels:
+        right_labels.sort(key=lambda item: item[0])
+        prev_y = -1e9
+        for y_pos, text_val, color in right_labels:
+            adj_y = max(y_pos, prev_y + 14.0)
+            prev_y = adj_y
+            parts.append(
+                f'<text x="{margin_left + plot_w + 6:.1f}" y="{adj_y:.1f}" '
+                f'font-size="11" font-weight="600" fill="{xml_escape(color)}">'
+                f"{xml_escape(text_val)}</text>"
+            )
 
     # Легенда под областью графика (не перекрывает кривые)
     legend_top = margin_top + plot_h + 68
@@ -904,6 +1003,8 @@ def _build_default_breakeven_series(
     return {
         "title": "API vs собственный сервер Qwen4-35B-A3B-FP8 (1× H100 80GB), USD / мес",
         "x_max": 80_000.0,
+        "y_scale": "log",
+        "y_min": 0.5,
         "expected_load": 500.0,
         "api_lines": api_lines,
         "server": {

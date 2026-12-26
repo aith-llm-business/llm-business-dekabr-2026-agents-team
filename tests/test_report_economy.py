@@ -686,6 +686,37 @@ class TestReportEconomy(unittest.TestCase):
             self.assertIn("<line", raw)
             self.assertIn("<circle", raw)
 
+    def test_render_breakeven_svg_log_scale(self) -> None:
+        series = {
+            "x_max": 80000.0,
+            "y_scale": "log",
+            "y_min": 0.5,
+            "api_lines": [
+                {"label": "gpt-6-luna (API)", "cost_per_task": 0.001085, "color": "#16a34a"},
+                {"label": "claude-sonnet-5-5 (API)", "cost_per_task": 0.058669, "color": "#dc2626"},
+            ],
+            "server": {
+                "label": "Сервер 1× H100 80GB",
+                "fixed_monthly_usd": 1793.0,
+                "variable_per_task_usd": 0.000031,
+                "capacity_tasks_per_month": 70000.0,
+                "color": "#111827",
+            },
+            "expected_load": 500.0,
+            "title": "Log Y Breakeven",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            svg_path = Path(tmp) / "breakeven_log.svg"
+            render_breakeven_svg(series, svg_path)
+            raw = svg_path.read_text(encoding="utf-8")
+            root = ET.fromstring(raw)
+            self.assertTrue(root.tag.endswith("svg"))
+            self.assertIn("лог. шкала", raw)
+            self.assertIn("$10", raw)
+            self.assertIn("$100", raw)
+            self.assertIn("$1k", raw)
+            self.assertIn("BE 30.6k", raw)
+
 
 if __name__ == "__main__":
     unittest.main()
