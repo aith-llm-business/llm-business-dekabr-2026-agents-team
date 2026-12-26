@@ -1,0 +1,42 @@
+{
+  "updated_at": "2026-12-26",
+  "source": "https://openrouter.ai/models",
+  "notes": "Публичные тарифы в USD за 1M токенов (зафиксировано 2026-12-26). Для deepseek/deepseek-v4.1-flash указан peak-тариф; off-peak: $0.15 in / $0.60 out за 1M токенов.",
+  "llm": {
+    "qwen/qwen4-35b-a3b": {
+      "p_in": 0.06,
+      "p_cached": 0.02,
+      "p_out": 0.36,
+      "source": "https://openrouter.ai/models"
+    },
+    "deepseek/deepseek-v4.1-flash": {
+      "p_in": 0.30,
+      "p_cached": 0.006,
+      "p_out": 1.20,
+      "source": "https://openrouter.ai/models",
+      "note": "peak tariff; off-peak $0.15/$0.60 per 1M tokens"
+    },
+    "gpt-6-luna": {
+      "p_in": 0.10,
+      "p_cached": 0.01,
+      "p_out": 0.50,
+      "source": "https://openai.com/api/pricing/"
+    },
+    "claude-sonnet-5-5": {
+      "p_in": 2.00,
+      "p_cached": 0.10,
+      "p_out": 10.00,
+      "source": "https://www.anthropic.com/pricing"
+    }
+  },
+  "embeddings": {
+    "text-embedding-3-small": {
+      "p_emb": 0.02,
+      "source": "https://openai.com/api/pricing/"
+    },
+    "hashing": {
+      "p_emb": 0.0,
+      "note": "локальный HashingEmbedder без обращений к API"
+    }
+  }
+}
