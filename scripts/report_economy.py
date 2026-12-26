@@ -458,8 +458,12 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
                 f'<line x1="{cx:.1f}" y1="{margin_top}" x2="{cx:.1f}" y2="{margin_top + plot_h}" '
                 'stroke="#6b7280" stroke-width="1.2" stroke-dasharray="5,5"/>'
             )
+            near_right = (margin_left + plot_w - cx) < 120
+            cap_x = cx - 6 if near_right else cx + 6
+            cap_anchor = "end" if near_right else "start"
             parts.append(
-                f'<text x="{cx + 5:.1f}" y="{margin_top + 14}" font-size="11" fill="#4b5563">'
+                f'<text x="{cap_x:.1f}" y="{margin_top + 14}" text-anchor="{cap_anchor}" '
+                'font-size="11" fill="#4b5563">'
                 f"Capacity: {xml_escape(_format_axis_num(capacity))}</text>"
             )
 
@@ -471,8 +475,11 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
                 f'<line x1="{lx:.1f}" y1="{margin_top}" x2="{lx:.1f}" y2="{margin_top + plot_h}" '
                 'stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,4"/>'
             )
+            near_left = (lx - margin_left) < 95
+            load_x = lx + 6 if near_left else lx - 6
+            load_anchor = "start" if near_left else "end"
             parts.append(
-                f'<text x="{lx - 5:.1f}" y="{margin_top + 30}" text-anchor="end" '
+                f'<text x="{load_x:.1f}" y="{margin_top + 30}" text-anchor="{load_anchor}" '
                 'font-size="11" fill="#b45309">'
                 f"Load: {xml_escape(_format_axis_num(load_val))}</text>"
             )
@@ -519,9 +526,12 @@ def render_breakeven_svg(series: dict[str, Any], output_path: Path) -> None:
                         f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="4.5" '
                         f'fill="#ffffff" stroke="{xml_escape(color)}" stroke-width="2.2"/>'
                     )
+                    be_near_right = (margin_left + plot_w - bx) < 90
+                    be_x = bx - 6 if be_near_right else bx + 6
+                    be_anchor = "end" if be_near_right else "start"
                     parts.append(
-                        f'<text x="{bx + 6:.1f}" y="{by - 6:.1f}" font-size="11" '
-                        f'fill="{xml_escape(color)}">'
+                        f'<text x="{be_x:.1f}" y="{by - 6:.1f}" text-anchor="{be_anchor}" '
+                        f'font-size="11" fill="{xml_escape(color)}">'
                         f"BE {xml_escape(_format_axis_num(x_be))}</text>"
                     )
 
@@ -833,7 +843,77 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional output path to save the Markdown report.",
     )
+    parser.add_argument(
+        "--output-svg",
+        default=None,
+        help="Optional output path to save the breakeven SVG chart.",
+    )
     return parser
+
+
+def _build_default_breakeven_series(
+    *,
+    latest_runs: Sequence[dict[str, Any]],
+    all_runs: Sequence[dict[str, Any]],
+    tariffs: dict[str, Any],
+    cases: dict[str, dict[str, Any]],
+    manual_verdicts: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Собирает данные для SVG-графика безубыточности (API vs 1× H100 PCIe 80GB Qwen4-35B-A3B-FP8)."""
+    all_by_model: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for run in all_runs:
+        all_by_model[str(run["configured_model"])].append(run)
+
+    latest_by_model: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for run in latest_runs:
+        latest_by_model[str(run["configured_model"])].append(run)
+
+    model_colors = {
+        "claude-sonnet-5-5": "#dc2626",
+        "deepseek/deepseek-v4.1-flash": "#7c3aed",
+        "qwen/qwen4-35b-a3b": "#2563eb",
+        "gpt-6-luna": "#16a34a",
+    }
+    api_lines: list[dict[str, Any]] = []
+    qwen_emb_per_solved = 0.000001
+
+    for idx, model in enumerate(sorted(all_by_model)):
+        all_summaries = [summarize_run(r, tariffs) for r in all_by_model[model]]
+        total_cost = sum(s["run_cost_usd"] for s in all_summaries)
+        total_emb_cost = sum(s["emb_cost_usd"] for s in all_summaries)
+        solved_count = sum(
+            1
+            for r in latest_by_model.get(model, [])
+            if evaluate_outcome(r, cases[r["case_id"]], manual_verdicts)[0]
+        )
+        if solved_count <= 0:
+            continue
+        cpt = total_cost / solved_count
+        if model == "qwen/qwen4-35b-a3b":
+            qwen_emb_per_solved = total_emb_cost / solved_count
+        api_lines.append(
+            {
+                "label": f"{model} (API)",
+                "cost_per_task": cpt,
+                "color": model_colors.get(model, _DEFAULT_PALETTE[idx % len(_DEFAULT_PALETTE)]),
+            }
+        )
+
+    # Постоянные расходы: амортизация $1000 + колокейшн $150 + электричество простоя $43 + MLOps $600 = $1793/мес
+    # Переменные расходы: активная электроэнергия GPU (~$0.000030) + внешний эмбеддер text-embedding-3-small
+    return {
+        "title": "API vs собственный сервер Qwen4-35B-A3B-FP8 (1× H100 80GB), USD / мес",
+        "x_max": 80_000.0,
+        "expected_load": 500.0,
+        "api_lines": api_lines,
+        "server": {
+            "label": "Сервер 1× H100 80GB (Qwen4-35B-A3B-FP8)",
+            "fixed_monthly_usd": 1793.0,
+            "variable_per_task_usd": 0.000030 + qwen_emb_per_solved,
+            "capacity_tasks_per_month": 70_000.0,
+            "color": "#111827",
+        },
+    }
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -910,6 +990,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         output_md_path = Path(args.output_md)
         output_md_path.parent.mkdir(parents=True, exist_ok=True)
         output_md_path.write_text(report_md, encoding="utf-8")
+
+    if args.output_svg:
+        series = _build_default_breakeven_series(
+            latest_runs=latest_runs,
+            all_runs=all_runs,
+            tariffs=tariffs,
+            cases=cases,
+            manual_verdicts=manual_verdicts,
+        )
+        render_breakeven_svg(series, Path(args.output_svg))
 
     sys.stdout.write(report_md)
     return 0

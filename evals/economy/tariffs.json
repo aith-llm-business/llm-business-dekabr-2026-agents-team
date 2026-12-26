@@ -7,14 +7,15 @@
       "p_in": 0.06,
       "p_cached": 0.02,
       "p_out": 0.36,
-      "source": "https://openrouter.ai/models"
+      "source": "https://openrouter.ai/qwen/qwen4-35b-a3b",
+      "note": "стандартный публичный тариф OpenRouter/Alibaba; фактический provider_cost_usd на upstream primeintellect ниже (~$0.03/$0.18)"
     },
     "deepseek/deepseek-v4.1-flash": {
       "p_in": 0.30,
       "p_cached": 0.006,
       "p_out": 1.20,
-      "source": "https://openrouter.ai/models",
-      "note": "peak tariff; off-peak $0.15/$0.60 per 1M tokens"
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "note": "peak tariff; off-peak $0.15/$0.003/$0.60 per 1M tokens"
     },
     "gpt-6-luna": {
       "p_in": 0.10,
